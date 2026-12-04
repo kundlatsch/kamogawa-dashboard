@@ -95,6 +95,48 @@ class AssignmentViewSet(GymScopedViewSet):
         except (User.DoesNotExist, ValueError, TypeError):
             raise ValidationError({"student": "Unknown student."})
 
+    def _session(self, value):
+        try:
+            return TrainingSession.objects.get(pk=value, gym=self.gym)
+        except (TrainingSession.DoesNotExist, ValueError, TypeError):
+            raise ValidationError({"session": "Unknown class."})
+
+    @action(detail=False, methods=["post"], url_path="with-drill")
+    @transaction.atomic
+    def create_with_drill(self, request):
+        """Create an exercise and place it in the class in one request (the phone flow).
+
+        The exercise also joins the library. An active exercise with the same name is reused
+        instead of duplicated, so typing "Sombra" again does not fill the library with copies.
+        """
+        session = self._session(request.data.get("session"))
+        drill_data = request.data.get("drill")
+        if not isinstance(drill_data, dict):
+            raise ValidationError({"drill": "Send the new exercise as an object."})
+        name = str(drill_data.get("name", "")).strip()
+        if not name:
+            raise ValidationError({"drill": {"name": "Give the exercise a name."}})
+        drill = Drill.objects.filter(gym=self.gym, archived=False, name__iexact=name).first()
+        if drill is None:
+            drill_serializer = DrillSerializer(data={**drill_data, "name": name}, context=self.get_serializer_context())
+            drill_serializer.is_valid(raise_exception=True)
+            drill = drill_serializer.save(gym=self.gym, created_by=request.user)
+        payload = {
+            "session": session.id,
+            "drill": drill.id,
+            "is_broadcast": bool(request.data.get("is_broadcast", False)),
+            "participants": request.data.get("participants") or [],
+            "block": request.data.get("block"),
+            "notes": request.data.get("notes", ""),
+        }
+        for field in ("rounds", "duration_minutes"):
+            if request.data.get(field) is not None:
+                payload[field] = request.data[field]
+        serializer = self.get_serializer(data=payload)
+        serializer.is_valid(raise_exception=True)
+        serializer.save()
+        return Response(serializer.data, status=status.HTTP_201_CREATED)
+
     @action(detail=True, methods=["post"], url_path="add-participant")
     def add_participant(self, request, pk=None):
         """Join a student to an existing drill (turns a solo drill into a pair or group)."""
