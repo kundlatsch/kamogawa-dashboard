@@ -179,7 +179,22 @@
     "confirmRegular": "Voltar esta aula para aula normal? Os exercícios continuam.",
     "noCheckedInStudents": "Ninguém fez check-in ainda. Os alunos aparecem aqui quando confirmam presença, ou use \"Adicionar aluno\" no painel de presenças.",
     "backToNext": "voltar ao próximo treino",
-    "otherClasses": "outros treinos no calendário"
+    "otherClasses": "outros treinos no calendário",
+    "add": "Adicionar exercício",
+    "addFor": "Adicionar exercício para {{target}}",
+    "targets": "Quem faz este exercício",
+    "linkHint": "Marque mais de um aluno para montar dupla ou grupo.",
+    "noStudentsToday": "Ninguém confirmou presença ainda. Adicione alunos à aula para passar exercícios.",
+    "block": "Bloco da aula",
+    "noBlockOption": "Sem bloco",
+    "fromLibrary": "Da biblioteca",
+    "newExercise": "Novo exercício",
+    "added": "{{name}} adicionado à aula.",
+    "createAndAdd": "Criar e adicionar",
+    "moreOptions": "Mais opções",
+    "addPartner": "Chamar aluno…",
+    "mobileHint": "Escolha um aluno e monte o treino dele. Toque num exercício para editar, ou no ✕ para tirar.",
+    "mobileTargetHint": "Exercícios deste bloco"
   },
   "student": {
     "hello": "Fala, {{name}}! 👊",

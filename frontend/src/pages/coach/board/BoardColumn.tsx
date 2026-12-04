@@ -16,8 +16,11 @@ export default function BoardColumn({
   traits,
   assignments,
   studentsById,
+  presentStudents,
   selected,
   onToggleSelect,
+  onAdd,
+  onAddPartner,
   onOpen,
   onRemove,
 }: {
@@ -29,8 +32,13 @@ export default function BoardColumn({
   traits?: ReactNode;
   assignments: Assignment[];
   studentsById: Map<number, User>;
+  /** Everyone present today: the people a drill can be linked with. */
+  presentStudents: User[];
   selected?: boolean;
   onToggleSelect?: () => void;
+  /** Opens the "add exercise" sheet aimed at this column. */
+  onAdd: () => void;
+  onAddPartner: (assignment: Assignment, studentId: number) => void;
   onOpen: (assignment: Assignment) => void;
   onRemove: (assignment: Assignment) => void;
 }) {
@@ -82,6 +90,15 @@ export default function BoardColumn({
             </>
           )
         )}
+        <button
+          type="button"
+          onClick={onAdd}
+          aria-label={t("board.addFor", { target: isBroadcast ? t("board.broadcast") : (student?.display_name ?? "") })}
+          title={t("board.add")}
+          className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-rope text-lg text-smoke hover:border-glove hover:text-glove"
+        >
+          ＋
+        </button>
       </header>
       {traits}
       <div className="flex min-h-40 flex-1 flex-col gap-2 p-2">
@@ -93,6 +110,9 @@ export default function BoardColumn({
             .filter(Boolean) as User[];
           const drill = assignment.drill_detail;
           const category = categories.find((c) => c.id === drill.category);
+          const partnerCandidates = presentStudents.filter(
+            (candidate) => candidate.id !== student?.id && !assignment.participants.includes(candidate.id),
+          );
           return (
             <Droppable
               key={assignment.id}
@@ -160,6 +180,26 @@ export default function BoardColumn({
                         </span>
                       ))}
                     </div>
+                  )}
+                  {!isBroadcast && partnerCandidates.length > 0 && (
+                    <select
+                      aria-label={t("board.addPartner")}
+                      value=""
+                      onPointerDown={(event) => event.stopPropagation()}
+                      onClick={(event) => event.stopPropagation()}
+                      onChange={(event) => {
+                        const id = Number(event.target.value);
+                        if (id) onAddPartner(assignment, id);
+                      }}
+                      className="mt-1 w-full rounded-md border border-dashed border-rope bg-canvas px-1 py-0.5 text-xs text-smoke hover:text-chalk"
+                    >
+                      <option value="">🤝 {t("board.addPartner")}</option>
+                      {partnerCandidates.map((candidate) => (
+                        <option key={candidate.id} value={candidate.id}>
+                          {candidate.display_name}
+                        </option>
+                      ))}
+                    </select>
                   )}
                 </div>
               </Draggable>

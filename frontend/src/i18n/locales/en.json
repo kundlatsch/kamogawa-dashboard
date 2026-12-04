@@ -179,7 +179,22 @@
     "confirmRegular": "Turn this class back into a regular class? The exercises stay.",
     "noCheckedInStudents": "Nobody has checked in yet. Students show up here when they check in, or use \"Add student\" in the attendance panel.",
     "backToNext": "back to the next class",
-    "otherClasses": "other classes in the calendar"
+    "otherClasses": "other classes in the calendar",
+    "add": "Add exercise",
+    "addFor": "Add exercise for {{target}}",
+    "targets": "Who does this exercise",
+    "linkHint": "Pick more than one student to build a pair or a group.",
+    "noStudentsToday": "Nobody is checked in yet. Add students to the class to give them exercises.",
+    "block": "Class block",
+    "noBlockOption": "No block",
+    "fromLibrary": "From the library",
+    "newExercise": "New exercise",
+    "added": "{{name}} added to the class.",
+    "createAndAdd": "Create and add",
+    "moreOptions": "More options",
+    "addPartner": "Add student…",
+    "mobileHint": "Pick a student and build their workout. Tap an exercise to edit it, or ✕ to remove it.",
+    "mobileTargetHint": "Exercises of this block"
   },
   "student": {
     "hello": "Hey, {{name}}! 👊",
