@@ -77,6 +77,9 @@
   },
   "nav": {
     "main": "Main navigation",
+    "menu": "Menu",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu",
     "board": "Planning",
     "calendar": "Calendar",
     "drills": "Exercises",

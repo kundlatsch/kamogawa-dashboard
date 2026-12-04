@@ -1,6 +1,6 @@
-import type { CSSProperties } from "react";
+import { useEffect, useState, type CSSProperties } from "react";
 import { useTranslation } from "react-i18next";
-import { NavLink, Outlet } from "react-router-dom";
+import { NavLink, Outlet, useLocation } from "react-router-dom";
 
 import { useAuth } from "../auth/AuthContext";
 import NotificationBell from "./NotificationBell";
@@ -38,8 +38,19 @@ export function Wordmark({
 export default function AppShell({ nav }: { nav: NavItem[] }) {
   const { t } = useTranslation();
   const { user, logout } = useAuth();
+  const location = useLocation();
+  const [menuOpen, setMenuOpen] = useState(false);
   const isAccountAdmin = user?.role === "ACCOUNT_ADMIN";
   const isStudent = user?.role === "STUDENT";
+
+  // The phone menu is a disclosure: any navigation closes it.
+  useEffect(() => setMenuOpen(false), [location.pathname]);
+  useEffect(() => {
+    if (!menuOpen) return;
+    const closeOnEscape = (event: KeyboardEvent) => event.key === "Escape" && setMenuOpen(false);
+    document.addEventListener("keydown", closeOnEscape);
+    return () => document.removeEventListener("keydown", closeOnEscape);
+  }, [menuOpen]);
 
   return (
     <div
@@ -52,16 +63,17 @@ export default function AppShell({ nav }: { nav: NavItem[] }) {
         <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-4 px-4 py-3">
           <Wordmark
             name={user?.gym?.name ?? t("brand.name")}
-            // Students on phones get a one-line header: a smaller wordmark that truncates.
-            className={isStudent ? "min-w-0 flex-1 text-xl md:flex-none md:text-2xl" : undefined}
-            truncate={isStudent}
+            // Phones get a one-line header: a smaller wordmark that truncates so the icons stay put.
+            className="min-w-0 flex-1 text-xl md:flex-none md:text-2xl"
+            truncate
           />
           {isAccountAdmin && (
             <span className="rounded bg-belt px-1.5 py-0.5 text-[10px] font-bold tracking-wider text-ring uppercase">
               {t("roles.ACCOUNT_ADMIN")}
             </span>
           )}
-          <nav className={`flex-1 flex-wrap gap-1 ${isStudent ? "hidden md:flex" : "flex"}`}>
+          {/* Phones: students navigate from the bottom tab bar, staff from the menu next to the bell. */}
+          <nav className="hidden flex-1 flex-wrap gap-1 md:flex">
             {nav.map((item) => (
               <NavLink
                 key={item.to}
@@ -77,7 +89,7 @@ export default function AppShell({ nav }: { nav: NavItem[] }) {
               </NavLink>
             ))}
           </nav>
-          <div className={`flex items-center text-sm ${isStudent ? "gap-1 md:gap-3" : "gap-3"}`}>
+          <div className="ml-auto flex items-center gap-1 text-sm md:gap-3">
             {(isStudent || user?.role === "COACH") && <NotificationBell fullWidthOnPhone={isStudent} />}
             {user?.role === "COACH" && (
               <NavLink
@@ -97,19 +109,35 @@ export default function AppShell({ nav }: { nav: NavItem[] }) {
               aria-label={t("profile.title")}
               className={({ isActive }) =>
                 `rounded-md px-2 py-1 ${isActive ? "bg-rope text-chalk" : "text-smoke hover:text-chalk"} ${
-                  isStudent ? "text-xl md:text-sm" : ""
+                  // Students keep the avatar on phones; staff reach the profile from the menu.
+                  isStudent ? "text-xl md:text-sm" : "max-md:hidden"
                 }`
               }
             >
               {user && <Avatar person={user} />}{" "}
               <span className={isStudent ? "hidden md:inline" : undefined}>{user?.display_name}</span>
             </NavLink>
-            {/* On phones the student logs out from the profile page; the header has no room. */}
-            <button onClick={logout} className={`text-smoke hover:text-glove ${isStudent ? "hidden md:inline" : ""}`}>
+            {/* On phones the profile page (students) or the menu (staff) holds the log out action. */}
+            <button onClick={logout} className="hidden text-smoke hover:text-glove md:inline">
               {t("auth.logout")}
             </button>
+            {!isStudent && (
+              <button
+                type="button"
+                onClick={() => setMenuOpen((open) => !open)}
+                aria-label={menuOpen ? t("nav.closeMenu") : t("nav.openMenu")}
+                aria-expanded={menuOpen}
+                aria-controls={menuOpen ? "phone-menu" : undefined}
+                className="rounded-md px-2 py-1 text-xl text-smoke hover:text-chalk md:hidden"
+              >
+                {menuOpen ? "✕" : "☰"}
+              </button>
+            )}
           </div>
         </div>
+        {menuOpen && !isStudent && (
+          <PhoneMenu id="phone-menu" nav={nav} onNavigate={() => setMenuOpen(false)} onLogout={logout} />
+        )}
       </header>
       {/* Students on phones: room for the bottom tab bar (plus the iPhone home indicator). */}
       <main
@@ -120,6 +148,60 @@ export default function AppShell({ nav }: { nav: NavItem[] }) {
         <Outlet />
       </main>
       {isStudent && <BottomTabBar nav={nav} />}
+    </div>
+  );
+}
+
+/** Phone menu for coaches and admins: the sections that do not fit in the header, plus settings and log out. */
+function PhoneMenu({
+  id,
+  nav,
+  onNavigate,
+  onLogout,
+}: {
+  id: string;
+  nav: NavItem[];
+  onNavigate: () => void;
+  onLogout: () => void;
+}) {
+  const { t } = useTranslation();
+  const { user } = useAuth();
+  const isAccountAdmin = user?.role === "ACCOUNT_ADMIN";
+  const itemClass = ({ isActive }: { isActive: boolean }) =>
+    `rounded-md px-3 py-2 text-base font-medium ${
+      isActive ? "bg-glove text-chalk" : "text-smoke hover:bg-rope hover:text-chalk"
+    }`;
+
+  return (
+    <div id={id} className="max-h-[calc(100vh-4rem)] overflow-y-auto border-t border-rope bg-ring md:hidden">
+      <div className="mx-auto max-w-7xl px-4 py-3">
+        <nav aria-label={t("nav.main")} className="grid gap-1">
+          {nav.map((item) => (
+            <NavLink
+              key={item.to}
+              to={item.to}
+              end={item.to === "/" && !isAccountAdmin}
+              onClick={onNavigate}
+              className={itemClass}
+            >
+              {t(item.labelKey)}
+            </NavLink>
+          ))}
+        </nav>
+        <div className="mt-2 grid gap-1 border-t border-rope pt-2">
+          {user?.role === "COACH" && (
+            <NavLink to="/settings" onClick={onNavigate} className={itemClass}>
+              {t("nav.settings")}
+            </NavLink>
+          )}
+          <NavLink to="/profile" onClick={onNavigate} className={itemClass}>
+            {t("profile.title")}
+          </NavLink>
+          <button type="button" onClick={onLogout} className={`text-left ${itemClass({ isActive: false })}`}>
+            {t("auth.logout")}
+          </button>
+        </div>
+      </div>
     </div>
   );
 }

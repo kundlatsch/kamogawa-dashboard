@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { render, screen, within } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 
 import type { User } from "../api/types";
@@ -58,5 +58,36 @@ describe("AppShell", () => {
     renderShell();
     expect(screen.queryByRole("navigation", { name: "Navegação principal" })).not.toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Sair" })).toBeInTheDocument();
+  });
+
+  it("puts every coach section in the phone menu", () => {
+    user = { ...student, role: "COACH" };
+    renderShell();
+    fireEvent.click(screen.getByRole("button", { name: "Abrir menu" }));
+
+    const panel = document.getElementById("phone-menu")!;
+    const menu = within(panel).getByRole("navigation", { name: "Navegação principal" });
+    expect(within(menu).getAllByRole("link").map((link) => link.textContent)).toEqual(["Hoje", "Ranking"]);
+    expect(within(panel).getByRole("link", { name: "Configurações" })).toBeInTheDocument();
+    expect(within(panel).getByRole("link", { name: "Meu perfil" })).toBeInTheDocument();
+    expect(within(panel).getByRole("button", { name: "Sair" })).toBeInTheDocument();
+  });
+
+  it("closes the phone menu on a section link and on Escape", () => {
+    user = { ...student, role: "COACH" };
+    renderShell();
+    fireEvent.click(screen.getByRole("button", { name: "Abrir menu" }));
+    fireEvent.click(within(screen.getByRole("navigation", { name: "Navegação principal" })).getByRole("link", { name: "Hoje" }));
+    expect(screen.queryByRole("navigation", { name: "Navegação principal" })).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "Abrir menu" }));
+    fireEvent.keyDown(document, { key: "Escape" });
+    expect(screen.queryByRole("navigation", { name: "Navegação principal" })).not.toBeInTheDocument();
+  });
+
+  it("keeps the students' phone navigation in the bottom tab bar instead of a menu", () => {
+    user = student;
+    renderShell();
+    expect(screen.queryByRole("button", { name: "Abrir menu" })).not.toBeInTheDocument();
   });
 });
