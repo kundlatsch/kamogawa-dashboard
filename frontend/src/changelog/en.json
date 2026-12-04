@@ -1,5 +1,28 @@
 [
   {
+    "version": "0.4.0",
+    "date": "2026-12-01",
+    "sections": [
+      {
+        "title": "Class planning",
+        "items": [
+          "The ＋ button on a student's column (or on Everyone) adds an exercise right there: pick one from the library or type a new one, which also joins the library.",
+          "In the same window, pick more than one student to build a pair or a group. It lists whoever is in class that day.",
+          "On an exercise already in the class, \"Add student…\" links another student who is training that day.",
+          "When picking participants, students in class show up first."
+        ]
+      },
+      {
+        "title": "Planning on the phone",
+        "items": [
+          "On phones and small tablets the board becomes a tap-only view: choose a student (or Everyone) and see that fighter's exercises for the block being taught.",
+          "Add exercises, change rounds and notes, link partners or remove an exercise, all with one thumb.",
+          "Nothing to drag; the desktop board works as before."
+        ]
+      }
+    ]
+  },
+  {
     "version": "0.3.0",
     "date": "2026-11-24",
     "sections": [

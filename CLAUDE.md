@@ -47,6 +47,10 @@ See [`README.md`](./README.md) for features, setup and deployment.
   `/media/`. Fighter class art is bundled in `frontend/src/assets/fighter-classes/`.
 - Frontend: `frontend/` — React + TypeScript + Vite, Tailwind for styling,
   `@dnd-kit` for drag and drop, TanStack Query for server state. Tests with Vitest.
+- The planning board has two layouts driven by `useMediaQuery(COMPACT_QUERY)` in
+  `lib/media.ts`: the drag-and-drop columns on wide screens and `MobileBoard`
+  (tap-only) on phones. Both share `AddDrillSheet` for placing an exercise, and
+  every board action must work in both layouts without dragging.
 - Theme: boxing colors — black backgrounds, red accents, white text, gold
   highlights. Keep colors as Tailwind theme tokens, not ad-hoc hex values.
   `glove` is the accent: fixed red for coaches and account admins, and the

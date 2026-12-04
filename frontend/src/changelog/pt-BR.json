@@ -1,5 +1,28 @@
 [
   {
+    "version": "0.4.0",
+    "date": "2026-12-01",
+    "sections": [
+      {
+        "title": "Planejamento",
+        "items": [
+          "O botão ＋ na coluna de um aluno (ou em Todos) adiciona um exercício ali mesmo: escolha um da biblioteca ou digite um novo, que também entra na biblioteca.",
+          "Na mesma janela, marque mais de um aluno para montar dupla ou grupo. A lista mostra quem está na aula do dia.",
+          "Num exercício que já está na aula, \"Chamar aluno…\" linka outro aluno que vai treinar nesse dia.",
+          "Ao escolher os participantes, os alunos presentes na aula aparecem primeiro."
+        ]
+      },
+      {
+        "title": "Planejamento no celular",
+        "items": [
+          "No celular e em tablets pequenos o quadro vira uma tela de toque: escolha um aluno (ou Todos) e veja os exercícios dele no bloco que está sendo dado.",
+          "Adicione exercícios, mude rounds e observações, chame parceiros ou tire um exercício, tudo com o polegar.",
+          "Sem arrastar; o quadro do computador continua igual."
+        ]
+      }
+    ]
+  },
+  {
     "version": "0.3.0",
     "date": "2026-11-24",
     "sections": [

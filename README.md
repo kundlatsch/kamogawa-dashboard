@@ -30,6 +30,8 @@ It supports several gyms on one install, each with its own coaches, students and
 
 **For coaches**
 - **Planning board:** the next class split into blocks (mobility, warm-up, boxing school, combat, cool-down). Drag exercises onto one student, a pair, a group or everyone. Each column shows the fighter's style, strengths, weaknesses, stance and limitations.
+- **Add on the spot:** the ＋ button on a student's column (or on Everyone) opens a sheet that places an exercise there, from the library or a brand-new one that also joins the library. In the same sheet the coach picks every student who will do it, so a drill becomes a pair or a group in one step, and an exercise already in the class can take another student from that day's attendance.
+- **Planning on the phone:** on small screens the board switches to a tap-only view — pick a student (or Everyone), see their exercises for the block being taught, and add, edit or remove them with one thumb.
 - **Calendar and cycles:** regular classes from the weekly schedule, sparring days, extra or cancelled classes, and macro, meso and microcycles that give every class its objective.
 - **Student profile:** level, main and secondary fighter style, free-text strengths, weaknesses and focuses, and coach notes.
 - **Student stats:** a score per skill on a configurable scale, with a rating guide from beginner to competition level.
