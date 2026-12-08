@@ -72,8 +72,10 @@ export default function AppShell({ nav }: { nav: NavItem[] }) {
               {t("roles.ACCOUNT_ADMIN")}
             </span>
           )}
-          {/* Phones: students navigate from the bottom tab bar, staff from the menu next to the bell. */}
-          <nav className="hidden flex-1 flex-wrap gap-1 md:flex">
+          {/* Phones: students navigate from the bottom tab bar. Staff have more sections, so below
+              lg (the same width where the board switches to its phone layout, and what a phone
+              shows in "desktop site" mode) they use the menu next to the bell. */}
+          <nav className={`hidden flex-1 flex-wrap gap-1 ${isStudent ? "md:flex" : "lg:flex"}`}>
             {nav.map((item) => (
               <NavLink
                 key={item.to}
@@ -110,7 +112,7 @@ export default function AppShell({ nav }: { nav: NavItem[] }) {
               className={({ isActive }) =>
                 `rounded-md px-2 py-1 ${isActive ? "bg-rope text-chalk" : "text-smoke hover:text-chalk"} ${
                   // Students keep the avatar on phones; staff reach the profile from the menu.
-                  isStudent ? "text-xl md:text-sm" : "max-md:hidden"
+                  isStudent ? "text-xl md:text-sm" : "max-lg:hidden"
                 }`
               }
             >
@@ -118,7 +120,10 @@ export default function AppShell({ nav }: { nav: NavItem[] }) {
               <span className={isStudent ? "hidden md:inline" : undefined}>{user?.display_name}</span>
             </NavLink>
             {/* On phones the profile page (students) or the menu (staff) holds the log out action. */}
-            <button onClick={logout} className="hidden text-smoke hover:text-glove md:inline">
+            <button
+              onClick={logout}
+              className={`hidden text-smoke hover:text-glove ${isStudent ? "md:inline" : "lg:inline"}`}
+            >
               {t("auth.logout")}
             </button>
             {!isStudent && (
@@ -128,7 +133,7 @@ export default function AppShell({ nav }: { nav: NavItem[] }) {
                 aria-label={menuOpen ? t("nav.closeMenu") : t("nav.openMenu")}
                 aria-expanded={menuOpen}
                 aria-controls={menuOpen ? "phone-menu" : undefined}
-                className="rounded-md px-2 py-1 text-xl text-smoke hover:text-chalk md:hidden"
+                className="rounded-md px-2 py-1 text-xl text-smoke hover:text-chalk lg:hidden"
               >
                 {menuOpen ? "✕" : "☰"}
               </button>
@@ -173,7 +178,7 @@ function PhoneMenu({
     }`;
 
   return (
-    <div id={id} className="max-h-[calc(100vh-4rem)] overflow-y-auto border-t border-rope bg-ring md:hidden">
+    <div id={id} className="max-h-[calc(100vh-4rem)] overflow-y-auto border-t border-rope bg-ring lg:hidden">
       <div className="mx-auto max-w-7xl px-4 py-3">
         <nav aria-label={t("nav.main")} className="grid gap-1">
           {nav.map((item) => (
