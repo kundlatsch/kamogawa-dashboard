@@ -565,7 +565,15 @@
     "absences_other": "{{count}} faltas",
     "loadError": "Não foi possível carregar o ranking. Recarregue a página.",
     "attended_zero": "0 presenças",
-    "absences_zero": "0 faltas"
+    "absences_zero": "0 faltas",
+    "editAbsences": "Editar faltas de {{name}}",
+    "absencesFor": "Faltas de {{name}}",
+    "resetOne": "Zerar",
+    "resetAll": "Zerar faltas de todos",
+    "confirmResetAll": "Zerar as faltas de todos os alunos? As próximas faltas continuam sendo contadas a partir de agora.",
+    "confirmReset": "Sim, zerar",
+    "absencesHint": "Editar define o total; as próximas faltas somam a partir dele.",
+    "saveError": "Não foi possível salvar as faltas. Tente de novo."
   },
   "studentProfile": {
     "notFound": "Aluno não encontrado.",

@@ -565,7 +565,15 @@
     "absences_other": "{{count}} absences",
     "loadError": "Couldn't load the ranking. Reload the page.",
     "attended_zero": "0 classes attended",
-    "absences_zero": "0 absences"
+    "absences_zero": "0 absences",
+    "editAbsences": "Edit {{name}}'s absences",
+    "absencesFor": "{{name}}'s absences",
+    "resetOne": "Set to 0",
+    "resetAll": "Reset everyone's absences",
+    "confirmResetAll": "Start every student from 0 absences? New absences keep counting from now on.",
+    "confirmReset": "Yes, reset",
+    "absencesHint": "Editing sets the count; new absences keep adding to it.",
+    "saveError": "Couldn't save the absences. Try again."
   },
   "studentProfile": {
     "notFound": "Student not found.",
