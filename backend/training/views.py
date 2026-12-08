@@ -121,6 +121,10 @@ class AssignmentViewSet(GymScopedViewSet):
             drill_serializer = DrillSerializer(data={**drill_data, "name": name}, context=self.get_serializer_context())
             drill_serializer.is_valid(raise_exception=True)
             drill = drill_serializer.save(gym=self.gym, created_by=request.user)
+        elif not drill.description and str(drill_data.get("description", "")).strip():
+            # Reusing a library exercise that had no description: keep the one just typed.
+            drill.description = str(drill_data["description"]).strip()
+            drill.save(update_fields=["description", "updated_at"])
         payload = {
             "session": session.id,
             "drill": drill.id,

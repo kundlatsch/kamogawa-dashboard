@@ -121,6 +121,23 @@ def test_new_drill_from_the_board_joins_the_library_and_the_class(coach, api_as,
     assert drill.created_by == coach
 
 
+def test_new_drill_keeps_its_description(coach, api_as, board):
+    client = api_as(coach)
+    response = create_with_new_drill(client, board, "Escola de combate", ["a"], description="A controla a distância")
+    assert response.status_code == 201
+    assert response.json()["drill_detail"]["description"] == "A controla a distância"
+
+
+def test_reused_drill_without_description_takes_the_new_one(coach, api_as, board):
+    client = api_as(coach)
+    create_with_new_drill(client, board, "Sombra", ["a"])
+    create_with_new_drill(client, board, "sombra", ["c"], description="Jab e direto")
+    assert Drill.objects.filter(name__iexact="sombra").count() == 1
+    assert Drill.objects.get(name="Sombra").description == "Jab e direto"
+    create_with_new_drill(client, board, "Sombra", ["a"], description="Outra")
+    assert Drill.objects.get(name="Sombra").description == "Jab e direto"
+
+
 def test_new_drill_can_be_linked_with_a_partner(coach, api_as, board):
     response = create_with_new_drill(api_as(coach), board, "Dupla no saco", ["a", "c"])
     assert response.status_code == 201
