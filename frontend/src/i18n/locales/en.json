@@ -123,7 +123,10 @@
     "thumbnailUrl": "Image link (optional)",
     "saveError": "Couldn't save. Check the fields.",
     "archive": "Archive",
-    "confirmArchive": "Archive this exercise? It leaves the library but stays in the history."
+    "confirmArchive": "Archive this exercise? It leaves the library but stays in the history.",
+    "addDescription": "Add a description",
+    "editHint": "Tap the description to edit this exercise",
+    "descriptionPlaceholder": "How to do it: what each student does, the focus of the drill…"
   },
   "board": {
     "drillView": "Exercise list order",

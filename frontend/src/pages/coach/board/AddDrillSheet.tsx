@@ -53,6 +53,7 @@ export default function AddDrillSheet({
   const [mode, setMode] = useState<"library" | "new">("library");
   const [search, setSearch] = useState("");
   const [name, setName] = useState("");
+  const [description, setDescription] = useState("");
   const [emoji, setEmoji] = useState("🥊");
   const [color, setColor] = useState(DEFAULT_COLOR);
   const [category, setCategory] = useState<number | null>(null);
@@ -92,6 +93,7 @@ export default function AddDrillSheet({
         ...payload(),
         drill: {
           name: name.trim(),
+          description: description.trim(),
           emoji,
           color,
           category,
@@ -104,6 +106,7 @@ export default function AddDrillSheet({
     onSuccess: () => {
       setAdded(name.trim());
       setName("");
+      setDescription("");
       setRounds(null);
       setMinutes(null);
       refresh();
@@ -275,6 +278,16 @@ export default function AddDrillSheet({
                   value={name}
                   onChange={(event) => setName(event.target.value)}
                   className="min-h-11 rounded-md border border-rope bg-ring px-3 text-chalk outline-none focus:border-glove"
+                />
+              </label>
+              <label className="flex flex-col gap-1 text-sm">
+                <span className="text-smoke">{t("drills.description")}</span>
+                <textarea
+                  rows={3}
+                  value={description}
+                  placeholder={t("drills.descriptionPlaceholder")}
+                  onChange={(event) => setDescription(event.target.value)}
+                  className="rounded-md border border-rope bg-ring px-3 py-2 text-chalk outline-none focus:border-glove"
                 />
               </label>
               <div className="grid grid-cols-2 gap-3">

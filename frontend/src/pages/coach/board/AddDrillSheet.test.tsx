@@ -77,6 +77,7 @@ describe("AddDrillSheet", () => {
 
     fireEvent.click(screen.getByRole("tab", { name: "Novo exercício" }));
     fireEvent.change(screen.getByLabelText("Nome"), { target: { value: "Escada de pés" } });
+    fireEvent.change(screen.getByLabelText("Descrição"), { target: { value: "  Pés em escada  " } });
     fireEvent.change(screen.getByLabelText("Rounds"), { target: { value: "3" } });
     fireEvent.click(screen.getByRole("button", { name: "Criar e adicionar" }));
 
@@ -88,6 +89,7 @@ describe("AddDrillSheet", () => {
         block: 4,
         drill: {
           name: "Escada de pés",
+          description: "Pés em escada",
           emoji: "🥊",
           color: "#d62828",
           category: null,
