@@ -7,6 +7,7 @@ import { groupByBlock } from "../lib/routine";
 import { youtubeEmbedUrl, youtubeId } from "../lib/youtube";
 import Avatar from "./Avatar";
 import CheckInButton from "./CheckInButton";
+import DrillDescription from "./DrillDescription";
 import { KindBadge } from "./SessionBadge";
 
 /** A published class as the student sees it: time, check-in, objective and drills by block. */
@@ -103,10 +104,14 @@ function RoutineCard({ item, step }: { item: RoutineItem; step: number }) {
           {open ? "▴" : "▾"}
         </span>
       </button>
+      {drill.description && (
+        <div className="px-4 pb-4">
+          <DrillDescription text={drill.description} className="text-base" />
+        </div>
+      )}
       {open && (
         <div className="flex flex-col gap-3 border-t border-rope p-4">
           {item.notes && <p className="rounded-lg bg-belt/10 p-3 text-sm">📝 {item.notes}</p>}
-          {drill.description && <p className="text-sm whitespace-pre-line text-smoke">{drill.description}</p>}
           {videoId && (
             <iframe title={drill.name} src={youtubeEmbedUrl(videoId)} className="aspect-video w-full rounded-lg" allowFullScreen />
           )}
