@@ -1,5 +1,33 @@
 [
   {
+    "version": "0.5.0",
+    "date": "2026-12-08",
+    "sections": [
+      {
+        "title": "Exercises",
+        "items": [
+          "New exercises have a Description field next to the name, also when you create one from the board.",
+          "The description stands out (highlighted) on the planning board and in the student's class.",
+          "To edit an exercise in a class, tap its description. Tapping anywhere else on the card no longer opens it, so scrolling and dragging don't open it by accident.",
+          "The edit window also changes the description, which updates the exercise in the library."
+        ]
+      },
+      {
+        "title": "Ranking",
+        "items": [
+          "Tap a student's absences to set a new count or zero it. New absences keep adding to it.",
+          "\"Reset everyone's absences\" starts every student from 0, after you confirm."
+        ]
+      },
+      {
+        "title": "Phone",
+        "items": [
+          "The coach menu collapses into ☰ on phones and small tablets, also when the browser is in desktop-site mode."
+        ]
+      }
+    ]
+  },
+  {
     "version": "0.4.0",
     "date": "2026-12-01",
     "sections": [

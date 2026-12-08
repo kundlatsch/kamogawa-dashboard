@@ -1,5 +1,33 @@
 [
   {
+    "version": "0.5.0",
+    "date": "2026-12-08",
+    "sections": [
+      {
+        "title": "Exercícios",
+        "items": [
+          "Exercícios novos têm um campo Descrição ao lado do nome, inclusive ao criar um pelo quadro.",
+          "A descrição aparece em destaque no planejamento e no treino do aluno.",
+          "Para editar um exercício na aula, toque na descrição. Tocar em outra parte do card não abre mais a edição, então rolar a tela ou arrastar não abre por engano.",
+          "A janela de edição também altera a descrição, que atualiza o exercício na biblioteca."
+        ]
+      },
+      {
+        "title": "Ranking",
+        "items": [
+          "Toque nas faltas de um aluno para definir um novo total ou zerar. As próximas faltas somam a partir dele.",
+          "\"Zerar faltas de todos\" começa todos os alunos do 0, depois de confirmar."
+        ]
+      },
+      {
+        "title": "Celular",
+        "items": [
+          "O menu do treinador vira ☰ no celular e em tablets pequenos, inclusive com o navegador no modo \"versão para computador\"."
+        ]
+      }
+    ]
+  },
+  {
     "version": "0.4.0",
     "date": "2026-12-01",
     "sections": [
