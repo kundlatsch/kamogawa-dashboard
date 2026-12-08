@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next";
 
 import type { Assignment, CheckIn, User } from "../../../api/types";
+import DrillDescription from "../../../components/DrillDescription";
 import Avatar from "../../../components/Avatar";
 import { Button } from "../../../components/ui";
 import { columnAssignments, studentColumn } from "../../../lib/board";
@@ -135,10 +136,7 @@ export default function MobileBoard({
               style={{ borderLeft: `5px solid ${drill.color}` }}
             >
               <div className="flex items-start gap-1 p-2">
-                <button
-                  onClick={() => onOpen(assignment)}
-                  className="flex min-h-11 min-w-0 flex-1 items-start gap-2 rounded-lg p-1 text-left hover:bg-ring"
-                >
+                <div className="flex min-h-11 min-w-0 flex-1 items-start gap-2 p-1">
                   <span className="text-2xl" aria-hidden>
                     {drill.emoji}
                   </span>
@@ -154,7 +152,7 @@ export default function MobileBoard({
                         .join(" · ")}
                     </span>
                   </span>
-                </button>
+                </div>
                 <button
                   aria-label={t("board.removeDrill")}
                   onClick={() => onRemove(assignment)}
@@ -162,6 +160,9 @@ export default function MobileBoard({
                 >
                   ✕
                 </button>
+              </div>
+              <div className="px-2 pb-2">
+                <DrillDescription text={drill.description} onEdit={() => onOpen(assignment)} className="min-h-11 text-sm" />
               </div>
               {assignment.participants.length > 1 && (
                 <div className="flex flex-wrap items-center gap-1 px-3 pb-2 text-xs">

@@ -3,6 +3,7 @@ import { useTranslation } from "react-i18next";
 import { useCategories } from "../../../api/hooks";
 import type { Assignment, CheckIn, User } from "../../../api/types";
 import { CategoryLabel } from "../../../components/DrillCard";
+import DrillDescription from "../../../components/DrillDescription";
 import type { ColumnKey } from "../../../lib/board";
 import { Draggable, Droppable } from "./dnd";
 import Avatar from "../../../components/Avatar";
@@ -126,7 +127,6 @@ export default function BoardColumn({
                 data={{ type: "assignment", assignmentId: assignment.id, column }}
               >
                 <div
-                  onClick={() => onOpen(assignment)}
                   className="cursor-grab rounded-lg border border-rope bg-ring p-2 hover:border-smoke"
                   style={{ borderLeft: `4px solid ${drill.color}` }}
                 >
@@ -167,6 +167,11 @@ export default function BoardColumn({
                       ✕
                     </button>
                   </div>
+                  <DrillDescription
+                    text={drill.description}
+                    onEdit={() => onOpen(assignment)}
+                    className="mt-1 text-xs"
+                  />
                   {partners.length > 0 && (
                     <div className="mt-1 flex flex-wrap items-center gap-1 text-xs text-smoke">
                       <span>{t("board.with")}</span>
