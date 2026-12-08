@@ -1,4 +1,6 @@
+from django.db import transaction
 from django.db.models import Count, Sum
+from django.shortcuts import get_object_or_404
 from django.utils import timezone
 from rest_framework.decorators import action, api_view, permission_classes
 from rest_framework.exceptions import ValidationError
@@ -50,6 +52,37 @@ def leaderboard(request):
     return Response(ranking_rows(request.user.gym))
 
 
+@api_view(["POST"])
+@permission_classes([IsCoach])
+def set_absences(request):
+    """Set a student's absence count (`{"student": id, "absences": n}`); later absences add to it."""
+    student = get_object_or_404(
+        User, pk=request.data.get("student"), gym=request.user.gym, role=User.Role.STUDENT, is_active=True
+    )
+    try:
+        absences = int(request.data.get("absences"))
+    except (TypeError, ValueError):
+        raise ValidationError({"absences": "Send a whole number."})
+    if absences < 0:
+        raise ValidationError({"absences": "Absences cannot be negative."})
+    computed = computed_absences([student])[student.id]
+    User.objects.filter(pk=student.pk).update(absence_adjustment=absences - computed)
+    student.refresh_from_db()
+    return Response(ranking_row(student, attendance_by_student(request.user.gym, [student])[student.id]))
+
+
+@api_view(["POST"])
+@permission_classes([IsCoach])
+@transaction.atomic
+def reset_absences(request):
+    """Start every student of the coach's gym from zero absences."""
+    students = list(User.objects.filter(gym=request.user.gym, role=User.Role.STUDENT, is_active=True))
+    computed = computed_absences(students)
+    for student in students:
+        User.objects.filter(pk=student.pk).update(absence_adjustment=-computed[student.id])
+    return Response(ranking_rows(request.user.gym))
+
+
 @api_view(["GET"])
 @permission_classes([IsGymMember])
 def ranking(request):
@@ -60,14 +93,15 @@ def ranking(request):
 def ranking_rows(gym) -> list[dict]:
     students = User.objects.filter(gym=gym, role=User.Role.STUDENT, is_active=True).order_by("display_name")
     attendance = attendance_by_student(gym, students)
-    return [
-        {
-            "student": PublicUserSerializer(student).data,
-            "fighter_class": student.fighter_class_id,
-            **attendance[student.id],
-        }
-        for student in students
-    ]
+    return [ranking_row(student, attendance[student.id]) for student in students]
+
+
+def ranking_row(student, attendance: dict) -> dict:
+    return {
+        "student": PublicUserSerializer(student).data,
+        "fighter_class": student.fighter_class_id,
+        **attendance,
+    }
 
 
 def attendance_by_student(gym, students) -> dict[int, dict]:
@@ -75,7 +109,8 @@ def attendance_by_student(gym, students) -> dict[int, dict]:
 
     A check-in for a class up to today counts as attended unless the coach marked it as missed.
     Absences are the weekly totals recorded every Sunday (committed classes minus attended, see
-    training/absences.py) plus classes the coach marked as missed in weeks not closed yet.
+    training/absences.py) plus classes the coach marked as missed in weeks not closed yet, plus the
+    coach's correction (`User.absence_adjustment`, set by editing or resetting the count).
     """
     today = timezone.localdate()
     ids = [student.id for student in students]
@@ -86,6 +121,19 @@ def attendance_by_student(gym, students) -> dict[int, dict]:
         .annotate(n=Count("id"))
         .values_list("student", "n")
     )
+    computed = computed_absences(students)
+    return {
+        student.id: {
+            "attended": attended.get(student.id, 0),
+            "absences": max(computed[student.id] + student.absence_adjustment, 0),
+        }
+        for student in students
+    }
+
+
+def computed_absences(students) -> dict[int, int]:
+    """Absences from the records alone, before the coach's correction."""
+    ids = [student.id for student in students]
     recorded = dict(
         WeeklyAbsence.objects.filter(student_id__in=ids)
         .values("student")
@@ -99,10 +147,4 @@ def attendance_by_student(gym, students) -> dict[int, dict]:
     ):
         if (student_id, week_start(day)) not in closed_weeks:
             open_misses[student_id] = open_misses.get(student_id, 0) + 1
-    return {
-        student.id: {
-            "attended": attended.get(student.id, 0),
-            "absences": (recorded.get(student.id) or 0) + open_misses.get(student.id, 0),
-        }
-        for student in students
-    }
+    return {student.id: (recorded.get(student.id) or 0) + open_misses.get(student.id, 0) for student in students}

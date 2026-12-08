@@ -153,3 +153,44 @@ def test_students_see_a_read_only_ranking(coach, api_as, gym, other_gym, make_us
     assert set(rows[0]) == {"student", "fighter_class", "attended", "absences"}
     assert client.post("/api/ranking/").status_code == 405
     assert client.get("/api/leaderboard/").status_code == 403
+
+
+def test_coach_edits_and_resets_absences(coach, api_as, gym, make_user):
+    from training.absences import record_week, week_start
+
+    ana, bia = make_user("ana"), make_user("bia")
+    User.objects.filter(pk__in=[ana.pk, bia.pk]).update(date_joined=timezone.now() - timedelta(days=60), weekly_classes=2)
+    last_monday = week_start(timezone.localdate()) - timedelta(days=7)
+    TrainingSession.objects.create(gym=gym, date=last_monday)
+    TrainingSession.objects.create(gym=gym, date=last_monday + timedelta(days=2))
+    record_week(last_monday)
+    client = api_as(coach)
+
+    def absences():
+        return {row["student"]["display_name"]: row["absences"] for row in client.get("/api/leaderboard/").json()}
+
+    assert absences() == {"ana": 2, "bia": 2}
+    response = client.post("/api/leaderboard/absences/", {"student": ana.id, "absences": 5}, format="json")
+    assert response.status_code == 200 and response.json()["absences"] == 5
+    assert absences() == {"ana": 5, "bia": 2}
+    # New absences keep adding to the corrected count.
+    this_week = TrainingSession.objects.create(gym=gym, date=week_start(timezone.localdate()))
+    CheckIn.objects.create(session=this_week, student=ana, attended=False)
+    assert absences()["ana"] == 6
+    assert client.post("/api/leaderboard/absences/reset/").status_code == 200
+    assert absences() == {"ana": 0, "bia": 0}
+    assert client.post("/api/leaderboard/absences/", {"student": bia.id, "absences": -1}, format="json").status_code == 400
+    assert client.post("/api/leaderboard/absences/", {"student": bia.id, "absences": "x"}, format="json").status_code == 400
+
+
+def test_only_the_gyms_coach_edits_absences(coach, api_as, make_user, other_gym):
+    ana = make_user("ana")
+    rival = make_user("rival", gym=other_gym)
+    User.objects.filter(pk=rival.pk).update(absence_adjustment=7)
+    assert api_as(ana).post("/api/leaderboard/absences/", {"student": ana.id, "absences": 0}, format="json").status_code == 403
+    assert api_as(ana).post("/api/leaderboard/absences/reset/").status_code == 403
+    response = api_as(coach).post("/api/leaderboard/absences/", {"student": rival.id, "absences": 3}, format="json")
+    assert response.status_code == 404
+    api_as(coach).post("/api/leaderboard/absences/reset/")
+    rival.refresh_from_db()
+    assert rival.absence_adjustment == 7

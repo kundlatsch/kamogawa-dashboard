@@ -74,6 +74,8 @@ class User(AbstractUser):
     limitations = models.TextField(blank=True, max_length=1000)
     # How many classes a week the student committed to; blank = no weekly absence tracking.
     weekly_classes = models.PositiveSmallIntegerField(null=True, blank=True)
+    # Coach correction added to the computed absences (negative after a reset); see gamification/views.py.
+    absence_adjustment = models.IntegerField(default=0)
     # Skill level set by the coach (students cannot change it); blank = not set yet.
     level = models.CharField(max_length=24, choices=Level.choices, blank=True, default=Level.UNSPECIFIED)
     # Fighting style chosen by the coach (students cannot change it).
