@@ -199,7 +199,7 @@
     "createAndAdd": "Create and add",
     "moreOptions": "More options",
     "addPartner": "Add student…",
-    "mobileHint": "Pick a student and build their workout. Tap an exercise to edit it, or ✕ to remove it.",
+    "mobileHint": "Pick a student and build their workout. Tap an exercise's description to edit it, or ✕ to remove it.",
     "mobileTargetHint": "Exercises of this block",
     "descriptionHint": "Changes the exercise in the library too, for every class."
   },
