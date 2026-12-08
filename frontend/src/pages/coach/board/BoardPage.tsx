@@ -254,8 +254,16 @@ export default function BoardPage() {
     run(() => api.post(`/assignments/${assignment.id}/add-participant/`, { student: studentId }));
 
   function saveAssignment(assignment: Assignment, changes: AssignmentChanges) {
-    const payload = assignment.is_broadcast ? { ...changes, participants: [] } : changes;
-    run(() => api.patch(`/assignments/${assignment.id}/`, payload));
+    const { description, ...assignmentChanges } = changes;
+    const payload = assignment.is_broadcast ? { ...assignmentChanges, participants: [] } : assignmentChanges;
+    const drill = assignment.drill_detail;
+    run(async () => {
+      if (description.trim() !== (drill.description ?? "").trim()) {
+        await api.patch(`/drills/${drill.id}/`, { description: description.trim() });
+        queryClient.invalidateQueries({ queryKey: ["drills"] });
+      }
+      await api.patch(`/assignments/${assignment.id}/`, payload);
+    });
     setEditing(null);
   }
 

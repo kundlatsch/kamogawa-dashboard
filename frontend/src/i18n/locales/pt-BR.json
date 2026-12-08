@@ -200,7 +200,8 @@
     "moreOptions": "Mais opções",
     "addPartner": "Chamar aluno…",
     "mobileHint": "Escolha um aluno e monte o treino dele. Toque num exercício para editar, ou no ✕ para tirar.",
-    "mobileTargetHint": "Exercícios deste bloco"
+    "mobileTargetHint": "Exercícios deste bloco",
+    "descriptionHint": "Altera o exercício na biblioteca também, para todos os treinos."
   },
   "student": {
     "hello": "Fala, {{name}}! 👊",

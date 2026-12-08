@@ -11,6 +11,8 @@ export interface AssignmentChanges {
   rounds: number | null;
   duration_minutes: number | null;
   participants: number[];
+  /** The exercise's own description (changes it in the library too). */
+  description: string;
 }
 
 export default function AssignmentModal({
@@ -28,6 +30,7 @@ export default function AssignmentModal({
 }) {
   const { t } = useTranslation();
   const [notes, setNotes] = useState(assignment.notes);
+  const [description, setDescription] = useState(assignment.drill_detail.description ?? "");
   const [rounds, setRounds] = useState<number | null>(assignment.rounds);
   const [duration, setDuration] = useState<number | null>(assignment.duration_minutes);
   const [participants, setParticipants] = useState<number[]>(assignment.participants);
@@ -35,7 +38,7 @@ export default function AssignmentModal({
 
   function submit(event: FormEvent) {
     event.preventDefault();
-    onSave({ notes, rounds, duration_minutes: duration, participants });
+    onSave({ notes, rounds, duration_minutes: duration, participants, description });
   }
 
   const toggle = (id: number) =>
@@ -47,6 +50,17 @@ export default function AssignmentModal({
         <div className="mx-auto w-48">
           <DrillCard drill={assignment.drill_detail} compact />
         </div>
+        <label className="flex flex-col gap-1 text-sm">
+          <span className="text-smoke">{t("drills.description")}</span>
+          <textarea
+            rows={3}
+            value={description}
+            placeholder={t("drills.descriptionPlaceholder")}
+            onChange={(e) => setDescription(e.target.value)}
+            className="rounded-md border border-belt/60 bg-belt/10 px-3 py-2 text-chalk outline-none focus:border-glove"
+          />
+          <span className="text-xs text-smoke">{t("board.descriptionHint")}</span>
+        </label>
         {assignment.is_broadcast ? (
           <p className="rounded-lg bg-belt/15 p-2 text-sm text-belt">📣 {t("board.broadcastHint")}</p>
         ) : (
