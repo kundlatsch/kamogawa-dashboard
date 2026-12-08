@@ -113,15 +113,6 @@ function Leaderboard() {
                       ✗ {t("ranking.absences", { count: entry.absences })} ✎
                     </button>
                   </span>
-                  {editingAbsences === entry.student.id && (
-                    <AbsenceEditor
-                      name={entry.student.display_name}
-                      value={entry.absences}
-                      saving={absences.isPending}
-                      onSave={(value) => absences.mutate({ student: entry.student.id, absences: value })}
-                      onCancel={() => setEditingAbsences(null)}
-                    />
-                  )}
                 </div>
                 <select
                   aria-label={t("ranking.classFor", { name: entry.student.display_name })}
@@ -138,6 +129,17 @@ function Leaderboard() {
                     </option>
                   ))}
                 </select>
+                {editingAbsences === entry.student.id && (
+                  <div className="basis-full sm:pl-11">
+                    <AbsenceEditor
+                      name={entry.student.display_name}
+                      value={entry.absences}
+                      saving={absences.isPending}
+                      onSave={(value) => absences.mutate({ student: entry.student.id, absences: value })}
+                      onCancel={() => setEditingAbsences(null)}
+                    />
+                  </div>
+                )}
               </li>
             );
           })}
