@@ -138,6 +138,8 @@ class Assignment(models.Model):
     notes = models.TextField(blank=True)
     rounds = models.PositiveSmallIntegerField(null=True, blank=True)
     duration_minutes = models.PositiveSmallIntegerField(null=True, blank=True)
+    # Ticked off by the coach while teaching the class (Class tab).
+    done = models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:

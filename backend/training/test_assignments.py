@@ -187,3 +187,26 @@ def test_new_drill_cannot_target_another_gyms_class(api_as, board, coach, other_
 
 def test_students_cannot_create_drills_from_the_board(api_as, board):
     assert create_with_new_drill(api_as(board["a"]), board, "X", ["a"]).status_code == 403
+
+
+def test_coach_ticks_an_exercise_off_while_teaching(coach, api_as, board):
+    client = api_as(coach)
+    pair = client.post(
+        "/api/assignments/",
+        {"session": board["session"].id, "drill": board["tap"].id, "participants": [board["a"].id, board["b"].id]},
+        format="json",
+    ).json()
+    assert pair["done"] is False
+    response = client.patch(f"/api/assignments/{pair['id']}/", {"done": True}, format="json")
+    assert response.status_code == 200
+    assert response.json()["done"] is True
+    assert response.json()["participants"] == [board["a"].id, board["b"].id]
+    assert client.patch(f"/api/assignments/{pair['id']}/", {"done": False}, format="json").json()["done"] is False
+
+
+def test_students_cannot_tick_exercises_off(api_as, board):
+    assignment = Assignment.objects.create(session=board["session"], drill=board["bag"], is_broadcast=True)
+    response = api_as(board["a"]).patch(f"/api/assignments/{assignment.id}/", {"done": True}, format="json")
+    assert response.status_code == 403
+    assignment.refresh_from_db()
+    assert assignment.done is False

@@ -37,6 +37,8 @@ def test_other_gym_objects_are_not_found(coach, api_as, rival):
     assert client.get(f"/api/drills/{rival['drill'].id}/").status_code == 404
     assert client.post(f"/api/sessions/{rival['session'].id}/publish/").status_code == 404
     assert client.get(f"/api/assignments/?session={rival['session'].id}").json() == []
+    rival_assignment = rival["session"].assignments.get()
+    assert client.patch(f"/api/assignments/{rival_assignment.id}/", {"done": True}, format="json").status_code == 404
 
 
 def test_cannot_assign_other_gym_drill_session_or_student(coach, api_as, gym, rival):

@@ -161,6 +161,7 @@ class AssignmentSerializer(GymScopedSerializer):
             "notes",
             "rounds",
             "duration_minutes",
+            "done",
         ]
         read_only_fields = ["order"]
 
