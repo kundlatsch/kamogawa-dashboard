@@ -1,5 +1,19 @@
 [
   {
+    "version": "0.6.0",
+    "date": "2026-12-09",
+    "sections": [
+      {
+        "title": "Class",
+        "items": [
+          "New Class tab in the menu, right after Planning: today's class (or the next one when there's none today), ready to teach from the phone.",
+          "The class is split into its blocks in your order (Mobility, Warm-up, Boxing school...). Tap a block to open its exercises: General first, then the ones between students.",
+          "Tick each exercise as you finish it. Each block shows how many are done, and the top bar shows the whole class."
+        ]
+      }
+    ]
+  },
+  {
     "version": "0.5.0",
     "date": "2026-12-08",
     "sections": [

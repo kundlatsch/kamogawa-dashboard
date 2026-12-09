@@ -1,5 +1,19 @@
 [
   {
+    "version": "0.6.0",
+    "date": "2026-12-09",
+    "sections": [
+      {
+        "title": "Aula",
+        "items": [
+          "Nova aba Aula no menu, logo depois de Planejamento: a aula de hoje (ou a próxima, quando não há aula hoje), pronta para dar aula pelo celular.",
+          "A aula aparece separada nos blocos, na sua ordem (Mobilidade, Aquecimento, Escola de boxe...). Toque em um bloco para abrir os exercícios: primeiro os gerais, depois os combinados entre alunos.",
+          "Marque cada exercício como concluído conforme a aula anda. Cada bloco mostra quantos já foram feitos, e a barra do topo mostra a aula inteira."
+        ]
+      }
+    ]
+  },
+  {
     "version": "0.5.0",
     "date": "2026-12-08",
     "sections": [
