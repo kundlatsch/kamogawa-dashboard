@@ -81,6 +81,7 @@
     "openMenu": "Open menu",
     "closeMenu": "Close menu",
     "board": "Planning",
+    "class": "Class",
     "calendar": "Calendar",
     "drills": "Exercises",
     "students": "Students",
@@ -649,5 +650,16 @@
       "en": "English",
       "pt-BR": "Português"
     }
+  },
+  "class": {
+    "title": "Class",
+    "noClass": "No class in the next two weeks.",
+    "noClassToday": "No class today. This is the next one.",
+    "progress": "{{done}} of {{total}} done",
+    "editPlan": "Change this class in Planning",
+    "empty": "No exercises planned for this class yet.",
+    "general": "General",
+    "partners": "Between students",
+    "markDone": "Mark {{name}} as done"
   }
 }

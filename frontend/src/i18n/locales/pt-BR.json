@@ -81,6 +81,7 @@
     "openMenu": "Abrir menu",
     "closeMenu": "Fechar menu",
     "board": "Planejamento",
+    "class": "Aula",
     "calendar": "Calendário",
     "drills": "Exercícios",
     "students": "Alunos",
@@ -649,5 +650,16 @@
       "en": "English",
       "pt-BR": "Português"
     }
+  },
+  "class": {
+    "title": "Aula",
+    "noClass": "Nenhuma aula nas próximas duas semanas.",
+    "noClassToday": "Sem aula hoje. Esta é a próxima.",
+    "progress": "{{done}} de {{total}} concluídos",
+    "editPlan": "Alterar esta aula no Planejamento",
+    "empty": "Nenhum exercício planejado para esta aula ainda.",
+    "general": "Geral",
+    "partners": "Combinados entre alunos",
+    "markDone": "Marcar {{name}} como concluído"
   }
 }

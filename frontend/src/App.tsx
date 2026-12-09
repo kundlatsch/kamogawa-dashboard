@@ -18,6 +18,7 @@ import ClassPage from "./pages/student/ClassPage";
 import StudentCalendarPage from "./pages/student/StudentCalendarPage";
 import AccountsPage from "./pages/coach/AccountsPage";
 import CalendarPage from "./pages/coach/CalendarPage";
+import CoachClassPage from "./pages/coach/ClassPage";
 import AssessmentsPage from "./pages/coach/AssessmentsPage";
 import CyclesPage from "./pages/coach/CyclesPage";
 import RankingPage from "./pages/coach/RankingPage";
@@ -59,6 +60,7 @@ function AppRoutes() {
   if (isCoach(user)) {
     const nav: NavItem[] = [
       { to: "/", labelKey: "nav.board" },
+      { to: "/class", labelKey: "nav.class" },
       { to: "/calendar", labelKey: "nav.calendar" },
       { to: "/cycles", labelKey: "nav.cycles" },
       { to: "/drills", labelKey: "nav.drills" },
@@ -71,6 +73,7 @@ function AppRoutes() {
       <Routes>
         <Route element={<AppShell nav={nav} />}>
           <Route index element={<BoardPage />} />
+          <Route path="class" element={<CoachClassPage />} />
           <Route path="calendar" element={<CalendarPage />} />
           <Route path="cycles" element={<CyclesPage />} />
           <Route path="drills" element={<DrillsPage />} />
