@@ -133,6 +133,8 @@ export interface Assignment {
   notes: string;
   rounds: number | null;
   duration_minutes: number | null;
+  /** Ticked off by the coach while teaching the class. */
+  done: boolean;
 }
 
 export interface SessionSummary {
