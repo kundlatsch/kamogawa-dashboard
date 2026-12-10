@@ -16,6 +16,7 @@ import StatsPage from "./pages/student/StatsPage";
 import StudentRankingPage from "./pages/student/StudentRankingPage";
 import ClassPage from "./pages/student/ClassPage";
 import StudentCalendarPage from "./pages/student/StudentCalendarPage";
+import TodayClassPage from "./pages/student/TodayClassPage";
 import AccountsPage from "./pages/coach/AccountsPage";
 import CalendarPage from "./pages/coach/CalendarPage";
 import CoachClassPage from "./pages/coach/ClassPage";
@@ -92,6 +93,7 @@ function AppRoutes() {
 
   const nav: NavItem[] = [
     { to: "/", labelKey: "nav.today", icon: "🥊" },
+    { to: "/class", labelKey: "nav.class", icon: "✅" },
     { to: "/upcoming", labelKey: "nav.upcoming", icon: "📅" },
     { to: "/plan", labelKey: "nav.plan", icon: "📋" },
     { to: "/stats", labelKey: "nav.stats", icon: "📊" },
@@ -102,6 +104,7 @@ function AppRoutes() {
       <Route element={<AppShell nav={nav} />}>
         <Route index element={<TodayPage />} />
         <Route path="upcoming" element={<StudentCalendarPage />} />
+        <Route path="class" element={<TodayClassPage />} />
         <Route path="class/:sessionId" element={<ClassPage />} />
         <Route path="plan" element={<PlanPage />} />
         <Route path="stats" element={<StatsPage />} />
