@@ -40,14 +40,14 @@ function renderPage() {
 }
 
 describe("Coach ClassPage", () => {
-  it("lists blocks in order and opens one into general and partner exercises", async () => {
+  it("lists blocks in order and opens one, exercises for everyone first", async () => {
     renderPage();
     const headers = await screen.findAllByRole("button", { expanded: false });
     expect(headers.map((h) => h.textContent)).toEqual([expect.stringContaining("Mobilidade"), expect.stringContaining("Escola de boxe")]);
     expect(screen.queryByText("Jab drill")).toBeNull();
     fireEvent.click(headers[1]);
-    const names = screen.getAllByText(/Shadow boxing|Jab drill|Geral|Combinados entre alunos/).map((n) => n.textContent);
-    expect(names).toEqual(["📣 Geral", "Shadow boxing", "🤝 Combinados entre alunos", "Jab drill"]);
+    expect(screen.getAllByText(/Shadow boxing|Jab drill/).map((n) => n.textContent)).toEqual(["Shadow boxing", "Jab drill"]);
+    expect(screen.getByText("📣 Geral")).toBeTruthy();
     expect(screen.getByText("Ana")).toBeTruthy();
   });
 
@@ -56,5 +56,24 @@ describe("Coach ClassPage", () => {
     fireEvent.click((await screen.findAllByRole("button", { expanded: false }))[1]);
     fireEvent.click(screen.getByRole("checkbox", { name: "Marcar Shadow boxing como concluído" }));
     await waitFor(() => expect(patch).toHaveBeenCalledWith("/assignments/2/", { done: true }));
+  });
+
+  it("saves the order the coach drags the exercises into", async () => {
+    renderPage();
+    fireEvent.click((await screen.findAllByRole("button", { expanded: false }))[1]);
+    // jsdom has no layout: give the list and each card a place on the screen to move over.
+    const cards = screen.getAllByRole("checkbox").map((box) => box.closest("li")!);
+    cards.forEach((card, index) => {
+      card.getBoundingClientRect = () => new DOMRect(0, index * 100, 300, 90);
+    });
+    cards[0].parentElement!.getBoundingClientRect = () => new DOMRect(0, 0, 300, 200);
+    const handle = screen.getByRole("button", { name: "Mudar a posição de Shadow boxing" });
+    handle.focus();
+    fireEvent.keyDown(handle, { code: "Space" });
+    await screen.findByText("Shadow boxing na posição 1.");
+    fireEvent.keyDown(handle, { code: "ArrowDown" });
+    await screen.findByText("Shadow boxing na posição 2.");
+    fireEvent.keyDown(handle, { code: "Space" });
+    await waitFor(() => expect(api.post).toHaveBeenCalledWith("/assignments/class-order/", { session: 5, ids: [1, 2] }));
   });
 });

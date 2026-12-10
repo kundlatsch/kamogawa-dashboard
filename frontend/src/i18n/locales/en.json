@@ -659,7 +659,20 @@
     "editPlan": "Change this class in Planning",
     "empty": "No exercises planned for this class yet.",
     "general": "General",
-    "partners": "Between students",
-    "markDone": "Mark {{name}} as done"
+    "markDone": "Mark {{name}} as done",
+    "howTo": "Tap an exercise to mark it as done. Press and hold to drag it into another place.",
+    "done": "Done",
+    "restDay": "No class today.",
+    "seeCalendar": "See upcoming classes",
+    "notPublished": "The coach hasn't published today's class yet.",
+    "trackingHint": "Only you see what you tick here.",
+    "drag": {
+      "handle": "Move {{name}}",
+      "instructions": "To change the order, press space, use the up and down arrows, and press space again to drop. Escape cancels.",
+      "start": "Picked up {{name}}.",
+      "over": "{{name}} is in position {{place}}.",
+      "end": "{{name}} was placed in position {{place}}.",
+      "cancel": "{{name}} went back to its original position."
+    }
   }
 }

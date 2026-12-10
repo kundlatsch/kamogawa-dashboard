@@ -659,7 +659,20 @@
     "editPlan": "Alterar esta aula no Planejamento",
     "empty": "Nenhum exercício planejado para esta aula ainda.",
     "general": "Geral",
-    "partners": "Combinados entre alunos",
-    "markDone": "Marcar {{name}} como concluído"
+    "markDone": "Marcar {{name}} como concluído",
+    "howTo": "Toque em um exercício para marcar como feito. Segure para arrastar e mudar a ordem.",
+    "done": "Feito",
+    "restDay": "Nenhuma aula hoje.",
+    "seeCalendar": "Ver os próximos treinos",
+    "notPublished": "O treinador ainda não publicou a aula de hoje.",
+    "trackingHint": "Só você vê o que marcar aqui.",
+    "drag": {
+      "handle": "Mudar a posição de {{name}}",
+      "instructions": "Para mudar a ordem, pressione espaço, use as setas para cima e para baixo e pressione espaço de novo para soltar. Esc cancela.",
+      "start": "{{name}} selecionado.",
+      "over": "{{name}} na posição {{place}}.",
+      "end": "{{name}} ficou na posição {{place}}.",
+      "cancel": "{{name}} voltou para a posição original."
+    }
   }
 }

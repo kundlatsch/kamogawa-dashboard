@@ -135,6 +135,8 @@ export interface Assignment {
   duration_minutes: number | null;
   /** Ticked off by the coach while teaching the class. */
   done: boolean;
+  /** Order the coach dragged it to in the Class tab; null follows `order`. */
+  class_order: number | null;
 }
 
 export interface SessionSummary {
@@ -156,6 +158,9 @@ export interface RoutineItem {
   rounds: number | null;
   duration_minutes: number | null;
   partners: PublicUser[];
+  /** The student's own tracking, separate from the coach's. */
+  done: boolean;
+  class_order: number | null;
 }
 
 export interface MyCheckIn {
