@@ -1,5 +1,26 @@
 [
   {
+    "version": "0.7.0",
+    "date": "2026-12-10",
+    "sections": [
+      {
+        "title": "Class",
+        "items": [
+          "Press and hold an exercise to drag it into another place in its block, on the phone or the computer. The plan's order and the students' order don't change.",
+          "Tap an exercise to mark it as done: it moves to the bottom of its block and shows as Done. Tap it again to undo.",
+          "Exercises for everyone and the ones between students now share one list in each block, so you can mix them in any order. The ones for everyone still come first until you change it."
+        ]
+      },
+      {
+        "title": "Student class",
+        "items": [
+          "Students have a Class tab too, with their own exercises of the day, to mark as done and reorder.",
+          "Tracking is separate: what a student ticks doesn't show for the coach, and what the coach ticks doesn't show for students."
+        ]
+      }
+    ]
+  },
+  {
     "version": "0.6.0",
     "date": "2026-12-09",
     "sections": [

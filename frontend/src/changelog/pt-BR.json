@@ -1,5 +1,26 @@
 [
   {
+    "version": "0.7.0",
+    "date": "2026-12-10",
+    "sections": [
+      {
+        "title": "Aula",
+        "items": [
+          "Segure um exercício para arrastar e mudar a ordem dentro do bloco, no celular ou no computador. A ordem do planejamento e dos alunos não muda.",
+          "Toque em um exercício para marcar como feito: ele desce para o fim do bloco e aparece como Feito. Toque de novo para desmarcar.",
+          "Os exercícios gerais e os combinados entre alunos agora ficam na mesma lista do bloco, para você colocar na ordem que quiser. Os gerais continuam vindo primeiro até você mudar."
+        ]
+      },
+      {
+        "title": "Aula do aluno",
+        "items": [
+          "Os alunos também têm a aba Aula, com os próprios exercícios do dia, para marcar como feito e mudar a ordem.",
+          "O acompanhamento é separado: o que o aluno marca não aparece para o treinador, e o que o treinador marca não aparece para o aluno."
+        ]
+      }
+    ]
+  },
+  {
     "version": "0.6.0",
     "date": "2026-12-09",
     "sections": [
