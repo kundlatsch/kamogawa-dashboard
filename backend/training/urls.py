@@ -23,6 +23,10 @@ urlpatterns = [
     path("me/upcoming/", student_views.my_upcoming, name="my-upcoming"),
     path("me/calendar/", student_views.my_calendar, name="my-calendar"),
     path("me/sessions/<int:session_id>/", student_views.my_session, name="my-session"),
+    path(
+        "me/sessions/<int:session_id>/exercises/<int:assignment_id>/", student_views.my_exercise, name="my-exercise"
+    ),
+    path("me/sessions/<int:session_id>/order/", student_views.my_class_order, name="my-class-order"),
     path("me/checkins/<int:session_id>/", student_views.my_checkin, name="my-checkin"),
     *router.urls,
 ]

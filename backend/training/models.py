@@ -140,6 +140,9 @@ class Assignment(models.Model):
     duration_minutes = models.PositiveSmallIntegerField(null=True, blank=True)
     # Ticked off by the coach while teaching the class (Class tab).
     done = models.BooleanField(default=False)
+    # Order the coach runs the class in, when dragged in the Class tab. Null follows the plan.
+    # Kept apart from `order` because that one is also the order of the students' routines.
+    class_order = models.PositiveIntegerField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
@@ -147,6 +150,26 @@ class Assignment(models.Model):
 
     def __str__(self) -> str:
         return f"{self.session} · {self.drill}"
+
+
+class StudentExerciseProgress(models.Model):
+    """A student's own tracking of one exercise in class: ticked off, and dragged into their order.
+
+    Separate from `Assignment.done` and `Assignment.class_order`, which belong to the coach:
+    neither side changes or sees the other's.
+    """
+
+    assignment = models.ForeignKey(Assignment, on_delete=models.CASCADE, related_name="student_progress")
+    student = models.ForeignKey(
+        settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="exercise_progress"
+    )
+    done = models.BooleanField(default=False)
+    class_order = models.PositiveIntegerField(null=True, blank=True)
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["assignment", "student"], name="one_progress_per_student_exercise")
+        ]
 
 
 # --- Periodization -----------------------------------------------------------------------------

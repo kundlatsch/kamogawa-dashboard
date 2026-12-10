@@ -162,8 +162,9 @@ class AssignmentSerializer(GymScopedSerializer):
             "rounds",
             "duration_minutes",
             "done",
+            "class_order",
         ]
-        read_only_fields = ["order"]
+        read_only_fields = ["order", "class_order"]
 
     def validate(self, attrs):
         is_broadcast = attrs.get("is_broadcast", getattr(self.instance, "is_broadcast", False))
@@ -186,6 +187,19 @@ class AssignmentSerializer(GymScopedSerializer):
         last = session.assignments.aggregate(last=Max("order"))["last"]
         validated_data["order"] = 0 if last is None else last + 1
         return super().create(validated_data)
+
+
+class ClassOrderSerializer(serializers.Serializer):
+    """Exercise ids of a class (all of them or one block's) in the order they will be done."""
+
+    ids = serializers.ListField(child=serializers.IntegerField(), allow_empty=False)
+
+    def validate_ids(self, value):
+        if len(set(value)) != len(value):
+            raise serializers.ValidationError("Send each exercise only once.")
+        if not set(value) <= self.context["allowed_ids"]:
+            raise serializers.ValidationError("Every exercise must belong to this class.")
+        return value
 
 
 class NamedListSerializer(GymScopedSerializer):

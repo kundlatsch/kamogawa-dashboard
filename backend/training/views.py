@@ -17,6 +17,7 @@ from .scheduling import apply_schedule_times, generate_regular_sessions
 from .serializers import (
     AssignmentSerializer,
     CheckInSerializer,
+    ClassOrderSerializer,
     DrillCategorySerializer,
     DrillSerializer,
     TrainingSessionSerializer,
@@ -173,8 +174,26 @@ class AssignmentViewSet(GymScopedViewSet):
             raise ValidationError({"ids": "The list must contain every assignment of the session."})
         for position, assignment_id in enumerate(ids):
             assignments[assignment_id].order = position
-        Assignment.objects.bulk_update(assignments.values(), ["order"])
+            assignments[assignment_id].class_order = None  # a new plan replaces the order set in class
+        Assignment.objects.bulk_update(assignments.values(), ["order", "class_order"])
         return Response(self.get_serializer(self.get_queryset().filter(session_id=session_id), many=True).data)
+
+    @action(detail=False, methods=["post"], url_path="class-order")
+    @transaction.atomic
+    def class_order(self, request):
+        """Set the order the coach runs exercises in: `{"session": id, "ids": [...]}`.
+
+        Usually one block of the class. The plan (`order`) and the students' routines stay as they are.
+        """
+        session = self._session(request.data.get("session"))
+        assignments = {a.id: a for a in session.assignments.all()}
+        serializer = ClassOrderSerializer(data=request.data, context={"allowed_ids": set(assignments)})
+        serializer.is_valid(raise_exception=True)
+        ordered = [assignments[assignment_id] for assignment_id in serializer.validated_data["ids"]]
+        for position, assignment in enumerate(ordered):
+            assignment.class_order = position
+        Assignment.objects.bulk_update(ordered, ["class_order"])
+        return Response(status=status.HTTP_204_NO_CONTENT)
 
 
 @api_view(["GET", "PUT"])

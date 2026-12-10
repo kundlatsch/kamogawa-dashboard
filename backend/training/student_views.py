@@ -19,10 +19,10 @@ from accounts.serializers import PublicUserSerializer
 from notifications.services import notify_injury_reported
 
 from .checkins import checkin_deadline, checkin_open
-from .models import Assignment, CheckIn, SessionBlock, TrainingSession, WeeklySchedule
+from .models import Assignment, CheckIn, SessionBlock, StudentExerciseProgress, TrainingSession, WeeklySchedule
 from .periodization import GymTimeline
 from .scheduling import generate_regular_sessions
-from .serializers import DrillSerializer, MyCheckInSerializer
+from .serializers import ClassOrderSerializer, DrillSerializer, MyCheckInSerializer
 
 UPCOMING_DAYS = 30
 
@@ -37,10 +37,31 @@ class RoutineItemSerializer(serializers.ModelSerializer):
     drill = DrillSerializer(read_only=True)
     block = RoutineBlockSerializer(read_only=True)
     partners = serializers.SerializerMethodField()
+    # The student's own tracking, never the coach's.
+    done = serializers.SerializerMethodField()
+    class_order = serializers.SerializerMethodField()
 
     class Meta:
         model = Assignment
-        fields = ["id", "drill", "block", "is_broadcast", "order", "notes", "rounds", "duration_minutes", "partners"]
+        fields = [
+            "id",
+            "drill",
+            "block",
+            "is_broadcast",
+            "order",
+            "notes",
+            "rounds",
+            "duration_minutes",
+            "partners",
+            "done",
+            "class_order",
+        ]
+
+    def get_done(self, assignment) -> bool:
+        return any(progress.done for progress in assignment.my_progress)
+
+    def get_class_order(self, assignment) -> int | None:
+        return next((progress.class_order for progress in assignment.my_progress), None)
 
     def get_partners(self, assignment):
         me = self.context["request"].user
@@ -76,7 +97,14 @@ def sessions_with_routine(user):
         Assignment.objects.filter(mine)
         .distinct()
         .select_related("drill", "block")
-        .prefetch_related(Prefetch("participants", queryset=User.objects.filter(is_active=True)))
+        .prefetch_related(
+            Prefetch("participants", queryset=User.objects.filter(is_active=True)),
+            Prefetch(
+                "student_progress",
+                queryset=StudentExerciseProgress.objects.filter(student=user),
+                to_attr="my_progress",
+            ),
+        )
         # Blocks in class order; drills without a block (created before blocks existed) come last.
         .order_by(F("block__order").asc(nulls_last=True), "order", "id")
     )
@@ -123,6 +151,50 @@ def my_session(request, session_id):
     """One published class with the student's drills, also ahead of time (Gustavo, 2026-11-16)."""
     session = get_object_or_404(sessions_with_routine(request.user), pk=session_id)
     return Response(session_detail(session, request, GymTimeline(request.user.gym)))
+
+
+class TickSerializer(serializers.Serializer):
+    done = serializers.BooleanField()
+
+
+@api_view(["PATCH"])
+@permission_classes([IsGymMember])
+def my_exercise(request, session_id, assignment_id):
+    """Tick one of the student's exercises off (or back on), only in their own tracking."""
+    if request.user.role != User.Role.STUDENT:
+        return Response(status=status.HTTP_403_FORBIDDEN)
+    session = get_object_or_404(sessions_with_routine(request.user), pk=session_id)
+    if assignment_id not in {a.id for a in session.my_assignments}:
+        return Response(status=status.HTTP_404_NOT_FOUND)
+    serializer = TickSerializer(data=request.data)
+    serializer.is_valid(raise_exception=True)
+    StudentExerciseProgress.objects.update_or_create(
+        assignment_id=assignment_id, student=request.user, defaults={"done": serializer.validated_data["done"]}
+    )
+    return Response(serializer.data)
+
+
+@api_view(["POST"])
+@permission_classes([IsGymMember])
+def my_class_order(request, session_id):
+    """Set the order the student does their exercises in (`{"ids": [...]}`), only for themselves."""
+    if request.user.role != User.Role.STUDENT:
+        return Response(status=status.HTTP_403_FORBIDDEN)
+    session = get_object_or_404(sessions_with_routine(request.user), pk=session_id)
+    serializer = ClassOrderSerializer(
+        data=request.data, context={"allowed_ids": {a.id for a in session.my_assignments}}
+    )
+    serializer.is_valid(raise_exception=True)
+    StudentExerciseProgress.objects.bulk_create(
+        [
+            StudentExerciseProgress(assignment_id=assignment_id, student=request.user, class_order=position)
+            for position, assignment_id in enumerate(serializer.validated_data["ids"])
+        ],
+        update_conflicts=True,
+        unique_fields=["assignment", "student"],
+        update_fields=["class_order"],  # exercises already ticked off stay ticked
+    )
+    return Response(status=status.HTTP_204_NO_CONTENT)
 
 
 CALENDAR_MAX_DAYS = 62
