@@ -29,10 +29,14 @@ def lesson(make_user, gym):
     }
 
 
-def tracking(client):
-    """The student's exercises as {name: (done, class_order)}."""
+def routine(client):
     [session] = client.get("/api/me/routine/").json()["sessions"]
-    return {item["drill"]["name"]: (item["done"], item["class_order"]) for item in session["routine"]}
+    return session["routine"]
+
+
+def tracking(client):
+    """The student's own tracking as {name: (done, class_order)}."""
+    return {item["drill"]["name"]: (item["done"], item["class_order"]) for item in routine(client)}
 
 
 def coach_tracking(client, lesson):
@@ -66,7 +70,7 @@ def test_student_tracking_touches_nobody_else(coach, api_as, lesson):
     assert coach_tracking(api_as(coach), lesson) == untouched
 
 
-def test_coach_tracking_does_not_reach_students(coach, api_as, lesson):
+def test_students_see_the_coach_ticks_but_keep_their_own_tracking(coach, api_as, lesson):
     client = api_as(coach)
     assert client.patch(f"/api/assignments/{lesson['pair'].id}/", {"done": True}, format="json").status_code == 200
     assert coach_sort(client, lesson, "bag", "pair", "rope").status_code == 204
@@ -77,8 +81,11 @@ def test_coach_tracking_does_not_reach_students(coach, api_as, lesson):
     }
     ana = api_as(lesson["ana"])
     assert tracking(ana) == {"Jump rope": (False, None), "Shoulder tap": (False, None)}
-    [session] = ana.get("/api/me/routine/").json()["sessions"]
-    assert [item["order"] for item in session["routine"]] == [0, 1]  # the plan did not move
+    assert {item["drill"]["name"]: item["coach_done"] for item in routine(ana)} == {
+        "Jump rope": False,
+        "Shoulder tap": True,
+    }
+    assert [item["order"] for item in routine(ana)] == [0, 1]  # the plan did not move
 
 
 def test_student_can_untick_and_reorder_without_losing_ticks(api_as, lesson):

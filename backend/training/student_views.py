@@ -37,9 +37,11 @@ class RoutineItemSerializer(serializers.ModelSerializer):
     drill = DrillSerializer(read_only=True)
     block = RoutineBlockSerializer(read_only=True)
     partners = serializers.SerializerMethodField()
-    # The student's own tracking, never the coach's.
+    # The student's own tracking. The coach's tick is shown to them too (`coach_done`), but
+    # nothing a student does reaches the coach (Gustavo, 2026-12-11).
     done = serializers.SerializerMethodField()
     class_order = serializers.SerializerMethodField()
+    coach_done = serializers.BooleanField(source="done", read_only=True)
 
     class Meta:
         model = Assignment
@@ -55,6 +57,7 @@ class RoutineItemSerializer(serializers.ModelSerializer):
             "partners",
             "done",
             "class_order",
+            "coach_done",
         ]
 
     def get_done(self, assignment) -> bool:
