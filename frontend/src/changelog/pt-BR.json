@@ -1,5 +1,19 @@
 [
   {
+    "version": "0.7.1",
+    "date": "2026-12-11",
+    "sections": [
+      {
+        "title": "Aula do aluno",
+        "items": [
+          "A página do treino aberta pelo Calendário agora também tem os botões para marcar como feito e mudar a ordem.",
+          "Sem aula hoje, a aba Aula mostra a próxima aula publicada.",
+          "Exercícios que o treinador marca como feitos aparecem como \"Feito pelo treinador\" para o aluno (atualiza a cada minuto). O que o aluno marca continua sem aparecer para o treinador."
+        ]
+      }
+    ]
+  },
+  {
     "version": "0.7.0",
     "date": "2026-12-10",
     "sections": [

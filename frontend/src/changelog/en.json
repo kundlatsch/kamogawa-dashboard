@@ -1,5 +1,19 @@
 [
   {
+    "version": "0.7.1",
+    "date": "2026-12-11",
+    "sections": [
+      {
+        "title": "Student class",
+        "items": [
+          "The class page opened from the Calendar now also lets students mark exercises as done and reorder them.",
+          "With no class today, the Class tab shows the next published class.",
+          "Exercises the coach marks as done show as \"Done by the coach\" for students (refreshed every minute). What a student ticks still doesn't show for the coach."
+        ]
+      }
+    ]
+  },
+  {
     "version": "0.7.0",
     "date": "2026-12-10",
     "sections": [
