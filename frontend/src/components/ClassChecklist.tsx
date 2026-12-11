@@ -240,12 +240,17 @@ function ExerciseCard({ item, onTick }: { item: ClassItem; onTick: () => void })
             aria-label={t("class.markDone", { name: drill.name })}
             disabled={item.doneByCoach}
             onClick={onTick}
-            className="flex min-h-11 min-w-0 flex-1 items-start gap-3 text-left"
+            className="flex min-h-11 min-w-0 flex-1 items-start gap-3 text-left disabled:cursor-default"
           >
             <span
               aria-hidden
               className={`mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-md border-2 font-bold ${
-                done ? "border-glove bg-glove text-chalk" : "border-smoke"
+                // Ticked by the coach: gold, and the student can't untick it.
+                item.doneByCoach
+                  ? "border-belt bg-belt text-ring"
+                  : done
+                    ? "border-glove bg-glove text-chalk"
+                    : "border-smoke"
               }`}
             >
               {done ? "✓" : ""}
@@ -256,9 +261,7 @@ function ExerciseCard({ item, onTick }: { item: ClassItem; onTick: () => void })
             <span className="min-w-0 flex-1">
               <span className={`block font-semibold ${done ? "line-through" : ""}`}>{drill.name}</span>
               <span className="flex flex-wrap gap-x-3 text-xs text-smoke">
-                {done && (
-                  <span className="font-semibold text-belt">{t(item.doneByCoach ? "class.doneByCoach" : "class.done")}</span>
-                )}
+                {done && !item.doneByCoach && <span className="font-semibold text-belt">{t("class.done")}</span>}
                 {details.length > 0 && <span>{details.join(" · ")}</span>}
                 {item.isBroadcast && <span>📣 {t("class.general")}</span>}
               </span>

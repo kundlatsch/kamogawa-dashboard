@@ -66,7 +66,7 @@ describe("Student TodayClassPage", () => {
     const jab = await screen.findByRole("checkbox", { name: "Marcar Jab como concluído" });
     expect(jab).toBeChecked();
     expect(jab).toBeDisabled();
-    expect(screen.getByText("Feito pelo treinador")).toBeInTheDocument();
+    expect(screen.queryByText("Feito")).toBeNull(); // only the gold check, no label
     expect(names()).toEqual(["Marcar Direto como concluído", "Marcar Jab como concluído"]);
   });
 
