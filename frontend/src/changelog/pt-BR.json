@@ -1,5 +1,17 @@
 [
   {
+    "version": "1.0.0",
+    "date": "2026-12-11",
+    "sections": [
+      {
+        "title": "Aula do aluno",
+        "items": [
+          "Exercícios que o treinador marcou como feitos aparecem com um check dourado, sem texto, e o aluno não pode desmarcar."
+        ]
+      }
+    ]
+  },
+  {
     "version": "0.7.1",
     "date": "2026-12-11",
     "sections": [
@@ -8,7 +20,7 @@
         "items": [
           "A página do treino aberta pelo Calendário agora também tem os botões para marcar como feito e mudar a ordem.",
           "Sem aula hoje, a aba Aula mostra a próxima aula publicada.",
-          "Exercícios que o treinador marca como feitos aparecem como \"Feito pelo treinador\" para o aluno (atualiza a cada minuto). O que o aluno marca continua sem aparecer para o treinador."
+          "Exercícios que o treinador marca como feitos aparecem para o aluno com um check dourado, que ele não pode desmarcar (atualiza a cada minuto). O que o aluno marca continua sem aparecer para o treinador."
         ]
       }
     ]

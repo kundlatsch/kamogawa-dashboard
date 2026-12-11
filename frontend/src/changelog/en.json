@@ -1,5 +1,17 @@
 [
   {
+    "version": "1.0.0",
+    "date": "2026-12-11",
+    "sections": [
+      {
+        "title": "Student class",
+        "items": [
+          "Exercises the coach marked as done show a gold check, with no label, and students can't undo it."
+        ]
+      }
+    ]
+  },
+  {
     "version": "0.7.1",
     "date": "2026-12-11",
     "sections": [
@@ -8,7 +20,7 @@
         "items": [
           "The class page opened from the Calendar now also lets students mark exercises as done and reorder them.",
           "With no class today, the Class tab shows the next published class.",
-          "Exercises the coach marks as done show as \"Done by the coach\" for students (refreshed every minute). What a student ticks still doesn't show for the coach."
+          "Exercises the coach marks as done show for students with a gold check they can't undo (refreshed every minute). What a student ticks still doesn't show for the coach."
         ]
       }
     ]
