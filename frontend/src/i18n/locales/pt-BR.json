@@ -673,6 +673,7 @@
       "over": "{{name}} na posição {{place}}.",
       "end": "{{name}} ficou na posição {{place}}.",
       "cancel": "{{name}} voltou para a posição original."
-    }
+    },
+    "doneByCoach": "Feito pelo treinador"
   }
 }

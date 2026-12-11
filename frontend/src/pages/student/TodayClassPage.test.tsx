@@ -17,8 +17,10 @@ const item = (id: number, name: string) => ({
   partners: [],
   done: false,
   class_order: null,
+  coach_done: false,
 });
-const session = { id: 5, kind: "REGULAR", start_time: "19:00:00", title: "", routine: [item(1, "Jab"), item(2, "Direto")] };
+const checkin = { deadline: "2099-01-01T12:00:00Z", open: true, mine: null };
+const session = { id: 5, date: "2026-12-10", kind: "REGULAR", start_time: "19:00:00", title: "", notes: "", objective: "", checkin, routine: [item(1, "Jab"), item(2, "Direto")] };
 
 /** Renders the page over a fake server that remembers ticks, like the real one. */
 function renderPage(routine: object) {
@@ -56,6 +58,16 @@ describe("Student TodayClassPage", () => {
     expect(screen.getByText("Feito")).toBeInTheDocument();
     expect(patch).toHaveBeenCalledWith("/me/sessions/5/exercises/1/", { done: true });
     expect(get.mock.calls.every(([url]) => url === "/me/routine/")).toBe(true); // never the coach's data
+  });
+
+  it("shows what the coach ticked off as done, without letting the student untick it", async () => {
+    const coachDone = { ...session, routine: [{ ...item(1, "Jab"), coach_done: true }, item(2, "Direto")] };
+    renderPage({ date: "2026-12-10", sessions: [coachDone] });
+    const jab = await screen.findByRole("checkbox", { name: "Marcar Jab como concluído" });
+    expect(jab).toBeChecked();
+    expect(jab).toBeDisabled();
+    expect(screen.getByText("Feito pelo treinador")).toBeInTheDocument();
+    expect(names()).toEqual(["Marcar Direto como concluído", "Marcar Jab como concluído"]);
   });
 
   it("says when there is no class or it isn't published yet", async () => {

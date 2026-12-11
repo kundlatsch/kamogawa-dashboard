@@ -16,6 +16,8 @@ export interface ClassItem {
   /** Place chosen by dragging in the Class tab; null follows the plan. */
   classOrder: number | null;
   done: boolean;
+  /** For a student: done because the coach ticked it, so only the coach can undo it. */
+  doneByCoach?: boolean;
 }
 
 export interface ClassBlockGroup {
@@ -56,7 +58,8 @@ export function routineToItem(item: RoutineItem): ClassItem {
     notes: item.notes,
     order: item.order,
     classOrder: item.class_order,
-    done: item.done,
+    done: item.done || item.coach_done,
+    doneByCoach: item.coach_done,
   };
 }
 

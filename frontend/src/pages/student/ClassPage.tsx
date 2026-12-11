@@ -3,17 +3,19 @@ import { useTranslation } from "react-i18next";
 import { Link, useParams } from "react-router-dom";
 
 import { api } from "../../api/client";
-import type { MyRoutine } from "../../api/types";
-import SessionRoutineView from "../../components/SessionRoutineView";
+import MyClass, { type MySession } from "../../components/MyClass";
 import { formatDate } from "../../lib/dates";
 
-/** One published class (also a future one) with the student's exercises. */
+/** One published class (also a future one) with the student's exercises to tick off and reorder. */
 export default function ClassPage() {
   const { t, i18n } = useTranslation();
   const id = Number(useParams().sessionId);
+  const key = ["me", "session", id];
   const { data: session, isError } = useQuery({
-    queryKey: ["me", "session", id],
-    queryFn: async () => (await api.get<MyRoutine["sessions"][number]>(`/me/sessions/${id}/`)).data,
+    queryKey: key,
+    // Picks up what the coach ticks off during class, without live updates.
+    refetchInterval: 60_000,
+    queryFn: async () => (await api.get<MySession>(`/me/sessions/${id}/`)).data,
   });
 
   return (
@@ -28,7 +30,7 @@ export default function ClassPage() {
           <h1 className="font-display text-3xl tracking-wide uppercase first-letter:uppercase md:text-4xl">
             {formatDate(session.date, i18n.language, { weekday: "long", day: "numeric", month: "long" })}
           </h1>
-          <SessionRoutineView session={session} />
+          <MyClass session={session} queryKey={key} mapSession={(data: MySession, update) => update(data)} />
         </>
       )}
     </section>

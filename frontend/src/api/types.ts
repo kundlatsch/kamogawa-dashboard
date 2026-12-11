@@ -161,6 +161,8 @@ export interface RoutineItem {
   /** The student's own tracking, separate from the coach's. */
   done: boolean;
   class_order: number | null;
+  /** Ticked off by the coach: shown to the student as done, and they can't untick it. */
+  coach_done: boolean;
 }
 
 export interface MyCheckIn {

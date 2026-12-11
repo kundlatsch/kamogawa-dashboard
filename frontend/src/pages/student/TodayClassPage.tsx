@@ -3,20 +3,16 @@ import { useTranslation } from "react-i18next";
 import { Link } from "react-router-dom";
 
 import { api } from "../../api/client";
-import { useOptimisticMutation } from "../../api/optimistic";
-import type { MyRoutine, RoutineItem, SessionBlock } from "../../api/types";
-import ClassChecklist, { ClassProgress } from "../../components/ClassChecklist";
-import { KindBadge } from "../../components/SessionBadge";
+import type { MyRoutine, SessionSummary } from "../../api/types";
+import MyClass, { type MySession } from "../../components/MyClass";
 import { PageHeader } from "../../components/ui";
-import { groupClassByBlock, routineToItem } from "../../lib/classPlan";
-
-type Session = MyRoutine["sessions"][number];
+import { formatDate } from "../../lib/dates";
 
 const ROUTINE_KEY = ["me", "routine"];
 
 /**
- * The student's own exercises of today's class, to tick off and reorder as they train. This
- * is their tracking only: the coach's Class page and the other students are not affected.
+ * The student's own exercises of today's class, or of the next published one when there is
+ * none today, to tick off and reorder as they train.
  */
 export default function TodayClassPage() {
   const { t } = useTranslation();
@@ -25,70 +21,66 @@ export default function TodayClassPage() {
     queryFn: async () => (await api.get<MyRoutine>("/me/routine/")).data,
     refetchInterval: 60_000,
   });
+  const noClassToday = Boolean(data && data.sessions.length === 0 && !data.drafts?.length);
 
   return (
     <section className="mx-auto flex max-w-2xl flex-col gap-4">
       <PageHeader title={t("class.title")} />
       {isLoading && <p className="text-smoke">{t("common.loading")}</p>}
-      {data && data.sessions.length === 0 && (
-        <div className="flex flex-col gap-2 rounded-xl border border-dashed border-rope p-6 text-center text-smoke">
-          <p>{data.drafts?.length ? t("class.notPublished") : t("class.restDay")}</p>
-          <Link to="/upcoming" className="text-sm underline hover:text-chalk">
-            {t("class.seeCalendar")}
-          </Link>
-        </div>
-      )}
-      {data?.sessions.map((session) => <MyClass key={session.id} session={session} />)}
+      {data && data.sessions.length === 0 && data.drafts?.length ? (
+        <Empty text={t("class.notPublished")} />
+      ) : null}
+      {noClassToday && <NextClass />}
+      {data?.sessions.map((session) => (
+        <MyClass
+          key={session.id}
+          session={session}
+          queryKey={ROUTINE_KEY}
+          mapSession={(routine: MyRoutine, update) => ({ ...routine, sessions: routine.sessions.map(update) })}
+        />
+      ))}
     </section>
   );
 }
 
-function MyClass({ session }: { session: Session }) {
-  const { t } = useTranslation();
-  // The routine already comes in the coach's block order.
-  const blocks = new Map<number, SessionBlock>();
-  for (const { block } of session.routine) if (block) blocks.set(block.id, block);
-  const groups = groupClassByBlock(session.routine.map(routineToItem), [...blocks.values()]);
-
-  const updateItems = (data: MyRoutine, update: (item: RoutineItem) => RoutineItem): MyRoutine => ({
-    ...data,
-    sessions: data.sessions.map((s) => (s.id === session.id ? { ...s, routine: s.routine.map(update) } : s)),
+/** No class today: the next published one, ready to tick off when it comes. */
+function NextClass() {
+  const { t, i18n } = useTranslation();
+  const { data: upcoming, isLoading } = useQuery({
+    queryKey: ["me", "upcoming"],
+    queryFn: async () => (await api.get<SessionSummary[]>("/me/upcoming/")).data,
   });
-  const tick = useOptimisticMutation<MyRoutine, { id: number; done: boolean }>(
-    ROUTINE_KEY,
-    ({ id, done }) => api.patch(`/me/sessions/${session.id}/exercises/${id}/`, { done }),
-    (data, { id, done }) => updateItems(data, (item) => (item.id === id ? { ...item, done } : item)),
-  );
-  const reorder = useOptimisticMutation<MyRoutine, number[]>(
-    ROUTINE_KEY,
-    (ids) => api.post(`/me/sessions/${session.id}/order/`, { ids }),
-    (data, ids) =>
-      updateItems(data, (item) => (ids.includes(item.id) ? { ...item, class_order: ids.indexOf(item.id) } : item)),
-  );
+  const next = upcoming?.[0];
+  const key = ["me", "session", next?.id];
+  const { data: session } = useQuery({
+    queryKey: key,
+    enabled: Boolean(next),
+    // Picks up what the coach ticks off during class, without live updates.
+    refetchInterval: 60_000,
+    queryFn: async () => (await api.get<MySession>(`/me/sessions/${next!.id}/`)).data,
+  });
 
+  if (isLoading) return null;
+  if (!next) return <Empty text={t("class.restDay")} />;
+  if (!session) return <p className="text-smoke">{t("common.loading")}</p>;
   return (
-    <div className="flex flex-col gap-4">
-      <div className={`flex flex-col gap-2 rounded-xl p-3 ${session.kind === "SPARRING" ? "border border-blood bg-blood/15" : "bg-canvas"}`}>
-        <div className="flex flex-wrap items-center gap-2">
-          <KindBadge kind={session.kind} />
-          {session.start_time && <span className="font-semibold">{session.start_time.slice(0, 5)}</span>}
-          {session.title && <span>{session.title}</span>}
-        </div>
-        <ClassProgress done={session.routine.filter((item) => item.done).length} total={session.routine.length} />
-        <p className="text-xs text-smoke">{t("class.trackingHint")}</p>
-      </div>
-      {(tick.isError || reorder.isError) && <p role="alert" className="text-sm text-glove">{t("board.error")}</p>}
-      {groups.length === 0 ? (
-        <p className="rounded-xl border border-dashed border-rope p-6 text-center text-smoke">{t("student.noDrills")}</p>
-      ) : (
-        <ClassChecklist
-          groups={groups}
-          startTime={session.start_time}
-          defaultOpen
-          onTick={(item) => tick.mutate({ id: item.id, done: !item.done })}
-          onReorder={(ids) => reorder.mutate(ids)}
-        />
-      )}
+    <>
+      <p className="text-sm font-semibold text-belt first-letter:uppercase">
+        {t("class.noClassToday")} {formatDate(session.date, i18n.language, { weekday: "long", day: "numeric", month: "long" })}
+      </p>
+      <MyClass session={session} queryKey={key} mapSession={(data: MySession, update) => update(data)} />
+    </>
+  );
+}
+
+function Empty({ text }: { text: string }) {
+  const { t } = useTranslation();
+  return (
+    <div className="flex flex-col gap-2 rounded-xl border border-dashed border-rope p-6 text-center text-smoke">
+      <p>{text}</p>
+      <Link to="/upcoming" className="text-sm underline hover:text-chalk">
+        {t("class.seeCalendar")}
+      </Link>
     </div>
   );
 }

@@ -238,6 +238,7 @@ function ExerciseCard({ item, onTick }: { item: ClassItem; onTick: () => void })
             role="checkbox"
             aria-checked={done}
             aria-label={t("class.markDone", { name: drill.name })}
+            disabled={item.doneByCoach}
             onClick={onTick}
             className="flex min-h-11 min-w-0 flex-1 items-start gap-3 text-left"
           >
@@ -255,7 +256,9 @@ function ExerciseCard({ item, onTick }: { item: ClassItem; onTick: () => void })
             <span className="min-w-0 flex-1">
               <span className={`block font-semibold ${done ? "line-through" : ""}`}>{drill.name}</span>
               <span className="flex flex-wrap gap-x-3 text-xs text-smoke">
-                {done && <span className="font-semibold text-belt">{t("class.done")}</span>}
+                {done && (
+                  <span className="font-semibold text-belt">{t(item.doneByCoach ? "class.doneByCoach" : "class.done")}</span>
+                )}
                 {details.length > 0 && <span>{details.join(" · ")}</span>}
                 {item.isBroadcast && <span>📣 {t("class.general")}</span>}
               </span>
@@ -288,6 +291,16 @@ function ExerciseCard({ item, onTick }: { item: ClassItem; onTick: () => void })
           </div>
         )}
         {!done && item.notes && <p className="mt-2 ml-10 rounded-lg bg-belt/10 p-2 text-sm">📝 {item.notes}</p>}
+        {!done && drill.youtube_url && (
+          <a
+            href={drill.youtube_url}
+            target="_blank"
+            rel="noreferrer"
+            className="mt-2 ml-10 inline-block text-sm text-smoke underline hover:text-chalk"
+          >
+            🎬 {t("drills.video")}
+          </a>
+        )}
       </div>
     </li>
   );
