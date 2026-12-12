@@ -684,6 +684,10 @@
       "over": "{{name}} na posição {{place}}.",
       "end": "{{name}} ficou na posição {{place}}.",
       "cancel": "{{name}} voltou para a posição original."
-    }
+    },
+    "leftOut_one": "{{count}} exercício de alunos que não estão na aula",
+    "leftOut_other": "{{count}} exercícios de alunos que não estão na aula",
+    "showLeftOut": "Mostrar",
+    "hideLeftOut": "Esconder"
   }
 }

@@ -17,6 +17,14 @@ export function columnAssignments(assignments: Assignment[], key: ColumnKey): As
     .sort((a, b) => a.order - b.order || a.id - b.id);
 }
 
+/**
+ * Exercises for students who aren't checked in: no board column shows them, so the board lists
+ * them apart to be removed, and the Class tab leaves them out.
+ */
+export function outOfClass(assignments: Assignment[], presentIds: Set<number>): Assignment[] {
+  return assignments.filter((a) => !a.is_broadcast && !a.participants.some((id) => presentIds.has(id)));
+}
+
 /** Session-wide order after moving `draggedId` right before `targetId`. */
 export function moveBefore(assignments: Assignment[], draggedId: number, targetId: number): number[] {
   const ids = [...assignments].sort((a, b) => a.order - b.order || a.id - b.id).map((a) => a.id);

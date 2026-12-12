@@ -684,6 +684,10 @@
       "over": "{{name}} is in position {{place}}.",
       "end": "{{name}} was placed in position {{place}}.",
       "cancel": "{{name}} went back to its original position."
-    }
+    },
+    "leftOut_one": "{{count}} exercise for students who aren't in this class",
+    "leftOut_other": "{{count}} exercises for students who aren't in this class",
+    "showLeftOut": "Show",
+    "hideLeftOut": "Hide"
   }
 }

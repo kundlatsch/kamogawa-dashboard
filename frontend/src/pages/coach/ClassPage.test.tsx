@@ -11,21 +11,25 @@ const assignments = [
   { id: 1, block: 2, is_broadcast: false, participants: [7, 8], order: 0, done: false, drill_detail: drill(1, "Jab drill") },
   { id: 2, block: 2, is_broadcast: true, participants: [], order: 1, done: false, drill_detail: drill(2, "Shadow boxing") },
   { id: 3, block: 1, is_broadcast: true, participants: [], order: 2, done: true, drill_detail: drill(3, "Hip circles") },
+  // Cris isn't checked in: hidden until the coach asks to see it.
+  { id: 4, block: 2, is_broadcast: false, participants: [9], order: 3, done: false, drill_detail: drill(4, "Bag work") },
 ];
+const checkIns = [{ id: 1, session: 5, student: 7 }];
 const blocks = [
   { id: 1, name: "Mobilidade", color: "#0a0", mode: "COLLECTIVE", start_offset_minutes: null },
   { id: 2, name: "Escola de boxe", color: "#00a", mode: "INDIVIDUAL", start_offset_minutes: null },
 ];
 const students = [
-  { id: 7, display_name: "Ana", color: "#f00", avatar_emoji: "🥊" },
-  { id: 8, display_name: "Bia", color: "#0f0", avatar_emoji: "🥊" },
+  { id: 7, username: "ana.k", display_name: "Ana", color: "#f00", avatar_emoji: "🥊" },
+  { id: 8, username: "bia", display_name: "Bia", color: "#0f0", avatar_emoji: "🥊" },
+  { id: 9, username: "cris", display_name: "Cris", color: "#00f", avatar_emoji: "🥊" },
 ];
 
 function renderPage() {
   const session = { id: 5, date: todayISO(), status: "PUBLISHED", kind: "REGULAR", start_time: "19:00:00", title: "", objective: "" };
   vi.spyOn(api, "post").mockResolvedValue({ data: {} });
   vi.spyOn(api, "get").mockImplementation(async (url: string) => {
-    const data = { "/sessions/": [session], "/session-blocks/": blocks, "/students/": students, "/assignments/": assignments };
+    const data = { "/sessions/": [session], "/session-blocks/": blocks, "/students/": students, "/assignments/": assignments, "/checkins/": checkIns };
     return { data: data[url as keyof typeof data] ?? [] };
   });
   const patch = vi.spyOn(api, "patch").mockResolvedValue({ data: {} });
@@ -48,7 +52,18 @@ describe("Coach ClassPage", () => {
     fireEvent.click(headers[1]);
     expect(screen.getAllByText(/Shadow boxing|Jab drill/).map((n) => n.textContent)).toEqual(["Shadow boxing", "Jab drill"]);
     expect(screen.getByText("📣 Geral")).toBeTruthy();
-    expect(screen.getByText("Ana")).toBeTruthy();
+    expect(screen.getByText("ana.k")).toBeTruthy();
+    expect(screen.queryByText("Bag work")).toBeNull();
+  });
+
+  it("shows and hides the exercises of students who aren't in class", async () => {
+    renderPage();
+    const toggle = await screen.findByRole("button", { name: /1 exercício de alunos que não estão na aula/ });
+    fireEvent.click(toggle);
+    fireEvent.click(screen.getAllByRole("button", { expanded: false })[1]);
+    expect(screen.getByText("Bag work")).toBeTruthy();
+    fireEvent.click(toggle);
+    expect(screen.queryByText("Bag work")).toBeNull();
   });
 
   it("ticks an exercise off", async () => {
