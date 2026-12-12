@@ -1,5 +1,18 @@
 [
   {
+    "version": "1.1.0",
+    "date": "2026-12-12",
+    "sections": [
+      {
+        "title": "Check-in",
+        "items": [
+          "Depois do prazo, o aluno que ainda não confirmou presença pode fazer o check-in até o início do treino. O check-in fica marcado como atrasado e o aluno é lembrado de fazer com a antecedência mínima da próxima vez.",
+          "O treinador vê a etiqueta \"atrasado\" nesses alunos na lista de presenças da montagem da aula e recebe um aviso quando um aluno faz check-in atrasado."
+        ]
+      }
+    ]
+  },
+  {
     "version": "1.0.0",
     "date": "2026-12-11",
     "sections": [

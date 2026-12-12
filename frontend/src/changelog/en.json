@@ -1,5 +1,18 @@
 [
   {
+    "version": "1.1.0",
+    "date": "2026-12-12",
+    "sections": [
+      {
+        "title": "Check-in",
+        "items": [
+          "After the deadline, students who haven't checked in can still do it until class starts. The check-in is marked as late and the student is reminded to check in at least the deadline ahead next time.",
+          "The coach sees a \"late\" tag on those students in the class board's attendance list and gets a notification when a student checks in late."
+        ]
+      }
+    ]
+  },
+  {
     "version": "1.0.0",
     "date": "2026-12-11",
     "sections": [
