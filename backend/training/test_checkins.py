@@ -31,12 +31,48 @@ def test_student_checks_in_and_cancels_before_the_deadline(api_as, make_user, to
     assert not CheckIn.objects.exists()
 
 
-def test_check_in_closes_at_the_deadline(api_as, make_user, gym):
+def test_after_the_deadline_a_new_check_in_is_late_and_alerts_coaches(api_as, make_user, coach, gym):
     gym.checkin_deadline_minutes = 120
     gym.save()
     soon = published(gym, timezone.now() + timedelta(minutes=90))
-    response = api_as(make_user("ana")).put(f"/api/me/checkins/{soon.id}/", {}, format="json")
+    ana = make_user("ana")
+    client = api_as(ana)
+    url = f"/api/me/checkins/{soon.id}/"
+    state = client.get(f"/api/me/sessions/{soon.id}/").json()["checkin"]
+    assert (state["open"], state["late_open"], state["deadline_minutes"]) == (False, True, 120)
+    response = client.put(url, {}, format="json")
+    assert response.status_code == 201 and response.json()["late"] is True
+    alerts = Notification.objects.filter(kind=Notification.Kind.LATE_CHECKIN)
+    assert [(n.recipient, n.subject, n.session) for n in alerts] == [(coach, ana, soon)]
+    # Once made, a late check-in can only be changed by the coach.
+    assert client.put(url, {"notes": "x"}, format="json").status_code == 400
+    assert client.delete(url).status_code == 400
+    coach_view = api_as(coach).get(f"/api/checkins/?session={soon.id}").json()
+    assert coach_view[0]["late"] is True
+
+
+def test_on_time_check_ins_are_not_late_and_cannot_change_after_the_deadline(api_as, make_user, gym):
+    gym.checkin_deadline_minutes = 120
+    gym.save()
+    soon = published(gym, timezone.now() + timedelta(minutes=90))
+    ana = make_user("ana")
+    CheckIn.objects.create(session=soon, student=ana)
+    client = api_as(ana)
+    assert client.put(f"/api/me/checkins/{soon.id}/", {}, format="json").status_code == 400
+    assert client.delete(f"/api/me/checkins/{soon.id}/").status_code == 400
+    assert not Notification.objects.filter(kind=Notification.Kind.LATE_CHECKIN).exists()
+
+
+def test_check_in_closes_when_the_class_starts(api_as, make_user, gym):
+    started = published(gym, timezone.now() - timedelta(minutes=5))
+    response = api_as(make_user("ana")).put(f"/api/me/checkins/{started.id}/", {}, format="json")
     assert response.status_code == 400
+
+
+def test_on_time_check_in_is_not_late(api_as, make_user, tomorrow_class):
+    response = api_as(make_user("ana")).put(f"/api/me/checkins/{tomorrow_class.id}/", {}, format="json")
+    assert response.json()["late"] is False
+    assert not Notification.objects.filter(kind=Notification.Kind.LATE_CHECKIN).exists()
 
 
 def test_drafts_can_be_checked_in_but_cancelled_classes_cannot(api_as, make_user, gym, tomorrow_class):

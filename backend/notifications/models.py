@@ -10,6 +10,7 @@ class Notification(models.Model):
         SPARRING = "SPARRING", "Sparring announced"
         INJURY_REPORTED = "INJURY_REPORTED", "Pain or injury reported at check-in"
         SESSION_CANCELLED = "SESSION_CANCELLED", "Class cancelled"
+        LATE_CHECKIN = "LATE_CHECKIN", "Student checked in after the deadline"
 
     recipient = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="notifications"

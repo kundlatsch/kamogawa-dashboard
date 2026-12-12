@@ -291,6 +291,7 @@ class CheckIn(models.Model):
     """A student confirming they will attend a class, optionally reporting pain or injury.
 
     `attended` stays null until the coach confirms who actually came (used for attendance XP).
+    `late` marks a check-in the student made after the gym's deadline.
     """
 
     session = models.ForeignKey(TrainingSession, on_delete=models.CASCADE, related_name="check_ins")
@@ -300,6 +301,7 @@ class CheckIn(models.Model):
     pain_level = models.PositiveSmallIntegerField(null=True, blank=True)
     notes = models.TextField(blank=True)
     added_by_coach = models.BooleanField(default=False)
+    late = models.BooleanField(default=False)
     attended = models.BooleanField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)

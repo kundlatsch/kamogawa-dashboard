@@ -16,9 +16,9 @@ from rest_framework.response import Response
 from accounts.models import User
 from accounts.permissions import IsGymMember
 from accounts.serializers import PublicUserSerializer
-from notifications.services import notify_injury_reported
+from notifications.services import notify_injury_reported, notify_late_checkin
 
-from .checkins import checkin_deadline, checkin_open
+from .checkins import checkin_deadline, checkin_open, late_checkin_open
 from .models import Assignment, CheckIn, SessionBlock, StudentExerciseProgress, TrainingSession, WeeklySchedule
 from .periodization import GymTimeline
 from .scheduling import generate_regular_sessions
@@ -80,11 +80,13 @@ class SessionSummarySerializer(serializers.ModelSerializer):
 
 
 def checkin_state(session, user) -> dict:
-    """Deadline, whether check-in is still open, and the student's own check-in (or null)."""
+    """Deadline, whether check-in is still open (on time or late), and the student's own check-in."""
     mine = next((c for c in session.check_ins.all() if c.student_id == user.id), None)
     return {
         "deadline": checkin_deadline(session),
+        "deadline_minutes": session.gym.checkin_deadline_minutes,
         "open": checkin_open(session),
+        "late_open": late_checkin_open(session),
         "mine": MyCheckInSerializer(mine).data if mine else None,
     }
 
@@ -294,14 +296,19 @@ def my_checkin(request, session_id):
     """Check in for a class (PUT, with an optional pain report) or cancel it (DELETE).
 
     Any class of the gym that is not cancelled, published or still a draft, until the gym's
-    deadline; after that only the coach can change it.
+    deadline. After the deadline and until the class starts a student who has not checked in yet
+    may still do it, flagged as late (the coaches are notified); changing or cancelling an
+    existing check-in is then up to the coach.
     """
     if request.user.role != User.Role.STUDENT:
         return Response(status=status.HTTP_403_FORBIDDEN)
     session = get_object_or_404(TrainingSession.objects.filter(gym=request.user.gym), pk=session_id)
-    if not checkin_open(session):
-        raise ValidationError({"detail": "Check-in for this class is closed."})
     existing = CheckIn.objects.filter(session=session, student=request.user).first()
+    late = False
+    if not checkin_open(session):
+        if request.method != "PUT" or existing or not late_checkin_open(session):
+            raise ValidationError({"detail": "Check-in for this class is closed."})
+        late = True
     if request.method == "DELETE":
         if existing:
             existing.delete()
@@ -309,7 +316,9 @@ def my_checkin(request, session_id):
     had_pain = bool(existing and existing.has_pain)
     serializer = MyCheckInSerializer(existing, data=request.data)
     serializer.is_valid(raise_exception=True)
-    check_in = serializer.save(session=session, student=request.user)
+    check_in = serializer.save(session=session, student=request.user, **({"late": True} if late else {}))
+    if late:
+        notify_late_checkin(check_in)
     if check_in.has_pain and not had_pain:
         notify_injury_reported(check_in)
     return Response(serializer.data, status=status.HTTP_200_OK if existing else status.HTTP_201_CREATED)

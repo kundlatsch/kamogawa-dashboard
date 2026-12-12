@@ -367,10 +367,11 @@ class CheckInSerializer(GymScopedSerializer):
             "pain_level",
             "notes",
             "added_by_coach",
+            "late",
             "attended",
             "created_at",
         ]
-        read_only_fields = ["added_by_coach", "created_at"]
+        read_only_fields = ["added_by_coach", "late", "created_at"]
         validators = []  # duplicates are answered with a clear message in validate()
 
     def validate(self, attrs):
@@ -390,8 +391,8 @@ class MyCheckInSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = CheckIn
-        fields = ["id", "has_pain", "pain_location", "pain_level", "notes", "created_at"]
-        read_only_fields = ["created_at"]
+        fields = ["id", "has_pain", "pain_location", "pain_level", "notes", "late", "created_at"]
+        read_only_fields = ["late", "created_at"]
 
     def validate(self, attrs):
         if not attrs.get("has_pain", False):

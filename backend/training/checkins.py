@@ -1,5 +1,6 @@
 """Check-in timing: students confirm presence for any class that is not cancelled (also drafts
-and future regular classes) until `checkin_deadline_minutes` before it starts."""
+and future regular classes) until `checkin_deadline_minutes` before it starts. After that deadline
+and until the class starts they may still check in, flagged as late (Gustavo, 2026-12-12)."""
 from datetime import datetime, time, timedelta
 
 from django.utils import timezone
@@ -24,3 +25,11 @@ def checkin_open(session: TrainingSession, now: datetime | None = None) -> bool:
     if session.status == TrainingSession.Status.CANCELLED:
         return False
     return (now or timezone.now()) < checkin_deadline(session)
+
+
+def late_checkin_open(session: TrainingSession, now: datetime | None = None) -> bool:
+    """Past the deadline but before the class starts: a new check-in is still accepted, as late."""
+    if session.status == TrainingSession.Status.CANCELLED:
+        return False
+    now = now or timezone.now()
+    return checkin_deadline(session) <= now < session_start(session)
