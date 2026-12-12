@@ -71,7 +71,7 @@ export default function BoardColumn({
                 </span>
               </Draggable>
               <p className="min-w-0 flex-1 truncate font-semibold">
-                <StudentLink id={student.id}>{student.display_name}</StudentLink>
+                <StudentLink id={student.id}>{student.username}</StudentLink>
                 {checkIn && (
                   <span
                     className={`ml-1 text-xs ${checkIn.has_pain ? "text-blood" : "text-belt"}`}
@@ -83,7 +83,7 @@ export default function BoardColumn({
               </p>
               <input
                 type="checkbox"
-                aria-label={t("board.select", { name: student.display_name })}
+                aria-label={t("board.select", { name: student.username })}
                 checked={selected}
                 onChange={onToggleSelect}
                 className="h-4 w-4 accent-[var(--color-glove)]"
@@ -94,7 +94,7 @@ export default function BoardColumn({
         <button
           type="button"
           onClick={onAdd}
-          aria-label={t("board.addFor", { target: isBroadcast ? t("board.broadcast") : (student?.display_name ?? "") })}
+          aria-label={t("board.addFor", { target: isBroadcast ? t("board.broadcast") : (student?.username ?? "") })}
           title={t("board.add")}
           className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-rope text-lg text-smoke hover:border-glove hover:text-glove"
         >
@@ -181,7 +181,7 @@ export default function BoardColumn({
                           className="rounded-full px-1.5 py-0.5 text-chalk"
                           style={{ backgroundColor: `${partner.color}44` }}
                         >
-                          <Avatar person={partner} /> {partner.display_name}
+                          <Avatar person={partner} /> {partner.username}
                         </span>
                       ))}
                     </div>
@@ -201,7 +201,7 @@ export default function BoardColumn({
                       <option value="">🤝 {t("board.addPartner")}</option>
                       {partnerCandidates.map((candidate) => (
                         <option key={candidate.id} value={candidate.id}>
-                          {candidate.display_name}
+                          {candidate.username}
                         </option>
                       ))}
                     </select>

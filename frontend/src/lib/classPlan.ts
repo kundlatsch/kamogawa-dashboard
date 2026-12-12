@@ -1,5 +1,8 @@
 import type { Assignment, Drill, PublicUser, RoutineItem, SessionBlock, TrainingSession } from "../api/types";
 
+/** Someone doing an exercise; the coach's lists carry the username, shown instead of the name. */
+export type ClassPerson = PublicUser & { username?: string };
+
 /** An exercise in the Class tab, the same for the coach (assignments) and a student (their routine). */
 export interface ClassItem {
   id: number;
@@ -7,7 +10,7 @@ export interface ClassItem {
   block: number | null;
   isBroadcast: boolean;
   /** Who does it: every participant for the coach, only the partners for a student. */
-  people: PublicUser[];
+  people: ClassPerson[];
   rounds: number | null;
   minutes: number | null;
   notes: string;
@@ -29,14 +32,14 @@ export interface ClassBlockGroup {
   total: number;
 }
 
-export function assignmentToItem(assignment: Assignment, studentsById: Map<number, PublicUser>): ClassItem {
+export function assignmentToItem(assignment: Assignment, studentsById: Map<number, ClassPerson>): ClassItem {
   const drill = assignment.drill_detail;
   return {
     id: assignment.id,
     drill,
     block: assignment.block,
     isBroadcast: assignment.is_broadcast,
-    people: assignment.participants.map((id) => studentsById.get(id)).filter((p): p is PublicUser => Boolean(p)),
+    people: assignment.participants.map((id) => studentsById.get(id)).filter((p): p is ClassPerson => Boolean(p)),
     rounds: assignment.rounds ?? drill.default_rounds,
     minutes: assignment.duration_minutes ?? drill.default_duration_minutes,
     notes: assignment.notes,

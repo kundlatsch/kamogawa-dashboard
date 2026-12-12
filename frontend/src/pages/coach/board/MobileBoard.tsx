@@ -78,7 +78,7 @@ export default function MobileBoard({
               }`}
             >
               <Avatar person={student} />
-              <span className="max-w-32 truncate">{student.display_name}</span>
+              <span className="max-w-32 truncate">{student.username}</span>
               {studentCheckIn && (
                 <span aria-hidden className={studentCheckIn.has_pain ? "text-blood" : "text-belt"}>
                   {studentCheckIn.has_pain ? "🤕" : "✓"}
@@ -95,7 +95,7 @@ export default function MobileBoard({
           <div className="flex items-center gap-2">
             <Avatar person={selected} size="md" ring />
             <div className="min-w-0 flex-1">
-              <p className="truncate font-semibold">{selected.display_name}</p>
+              <p className="truncate font-semibold">{selected.username}</p>
               <p className="text-xs text-smoke">
                 {checkIn?.has_pain
                   ? t("board.painAlertNoLevel", { location: checkIn.pain_location })
@@ -109,7 +109,7 @@ export default function MobileBoard({
 
       <Button onClick={() => onAdd({ isBroadcast, students: isBroadcast ? [] : [selected!.id] })} className="min-h-12">
         ＋ {t("board.add")}
-        {selected ? ` · ${selected.display_name}` : ""}
+        {selected ? ` · ${selected.username}` : ""}
       </Button>
 
       <ul className="flex flex-col gap-2">
@@ -173,7 +173,7 @@ export default function MobileBoard({
                       className="rounded-full px-1.5 py-0.5 text-chalk"
                       style={{ backgroundColor: `${partner.color}44` }}
                     >
-                      <Avatar person={partner} /> {partner.display_name}
+                      <Avatar person={partner} /> {partner.username}
                     </span>
                   ))}
                 </div>
@@ -191,7 +191,7 @@ export default function MobileBoard({
                   <option value="">🤝 {t("board.addPartner")}</option>
                   {candidates.map((student) => (
                     <option key={student.id} value={student.id}>
-                      {student.display_name}
+                      {student.username}
                     </option>
                   ))}
                 </select>

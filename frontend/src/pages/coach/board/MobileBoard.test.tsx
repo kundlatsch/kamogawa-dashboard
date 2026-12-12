@@ -3,8 +3,8 @@ import { fireEvent, render, screen } from "@testing-library/react";
 import type { Assignment, Drill, User } from "../../../api/types";
 import MobileBoard from "./MobileBoard";
 
-const ana = { id: 1, display_name: "Ana", avatar_emoji: "🥊", avatar_url: null, color: "#d62828" } as User;
-const bia = { id: 2, display_name: "Bia", avatar_emoji: "🔥", avatar_url: null, color: "#2a9d8f" } as User;
+const ana = { id: 1, username: "Ana", display_name: "Ana", avatar_emoji: "🥊", avatar_url: null, color: "#d62828" } as User;
+const bia = { id: 2, username: "Bia", display_name: "Bia", avatar_emoji: "🔥", avatar_url: null, color: "#2a9d8f" } as User;
 const drill = {
   id: 10,
   name: "Sombra",

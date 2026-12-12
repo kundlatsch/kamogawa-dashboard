@@ -8,8 +8,8 @@ import AddDrillSheet from "./AddDrillSheet";
 const session = { id: 7, date: "2026-12-01" } as TrainingSession;
 const blocks = [{ id: 4, name: "Aquecimento" }, { id: 5, name: "Combate" }] as SessionBlock[];
 const students = [
-  { id: 1, display_name: "Ana", avatar_emoji: "🥊", avatar_url: null, color: "#d62828" },
-  { id: 2, display_name: "Bia", avatar_emoji: "🔥", avatar_url: null, color: "#2a9d8f" },
+  { id: 1, username: "Ana", display_name: "Ana", avatar_emoji: "🥊", avatar_url: null, color: "#d62828" },
+  { id: 2, username: "Bia", display_name: "Bia", avatar_emoji: "🔥", avatar_url: null, color: "#2a9d8f" },
 ] as User[];
 const drills = [
   {

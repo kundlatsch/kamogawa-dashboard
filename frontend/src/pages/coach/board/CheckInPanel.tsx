@@ -63,7 +63,7 @@ export default function CheckInPanel({
             <option value="">+ {t("board.addCheckin")}</option>
             {missing.map((s) => (
               <option key={s.id} value={s.id}>
-                {s.display_name}
+                {s.username}
               </option>
             ))}
           </select>
@@ -86,7 +86,7 @@ export default function CheckInPanel({
               <div className="flex items-center gap-2">
                 <Avatar person={student} />
                 <StudentLink id={student.id} className="font-semibold">
-                  {student.display_name}
+                  {student.username}
                 </StudentLink>
                 {student.handedness !== "UNSPECIFIED" && (
                   <span className="rounded bg-rope px-1 text-[10px] font-bold uppercase" title={t(`handedness.${student.handedness}`)}>
@@ -121,7 +121,7 @@ export default function CheckInPanel({
                 )}
                 <button
                   className="text-smoke hover:text-glove"
-                  aria-label={t("board.removeCheckin", { name: student.display_name })}
+                  aria-label={t("board.removeCheckin", { name: student.username })}
                   onClick={() => remove.mutate(checkIn)}
                 >
                   ✕

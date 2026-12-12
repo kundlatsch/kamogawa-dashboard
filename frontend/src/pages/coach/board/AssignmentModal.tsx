@@ -77,7 +77,7 @@ export default function AssignmentModal({
                     participants.includes(student.id) ? "bg-glove text-chalk" : "border border-rope text-smoke"
                   }`}
                 >
-                  <Avatar person={student} /> {student.display_name}
+                  <Avatar person={student} /> {student.username}
                 </button>
               ))}
             </div>

@@ -283,7 +283,7 @@ function ExerciseCard({ item, onTick }: { item: ClassItem; onTick: () => void })
           <div className="mt-1 flex flex-wrap items-center gap-1 pl-10 text-sm">
             {item.people.map((person) => (
               <span key={person.id} className="rounded-full px-2 py-0.5" style={{ backgroundColor: `${person.color}44` }}>
-                <Avatar person={person} /> {person.display_name}
+                <Avatar person={person} /> {person.username ?? person.display_name}
               </span>
             ))}
           </div>

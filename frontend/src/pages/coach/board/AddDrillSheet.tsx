@@ -168,7 +168,7 @@ export default function AddDrillSheet({
                       : "border-rope text-smoke hover:text-chalk"
                   }`}
                 >
-                  <Avatar person={student} /> {student.display_name}
+                  <Avatar person={student} /> {student.username}
                 </button>
               ))}
             </div>
