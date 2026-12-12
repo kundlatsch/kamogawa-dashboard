@@ -1,13 +1,22 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import type { TFunction } from "i18next";
 
 import { api } from "../api/client";
 import type { CheckInState } from "../api/types";
 import { formatDate, toISODate } from "../lib/dates";
 import { Button, Input, Modal } from "./ui";
 
-/** Student check-in for one class: confirm presence before the deadline, with an optional pain report. */
+/** How far ahead of class check-in is due, e.g. "2 hours" or "90 minutes". */
+function leadTime(t: TFunction, minutes: number): string {
+  return minutes % 60 === 0 ? t("checkin.leadHours", { count: minutes / 60 }) : t("checkin.leadMinutes", { count: minutes });
+}
+
+/**
+ * Student check-in for one class: confirm presence before the deadline, with an optional pain report.
+ * Past the deadline and until class starts, a student who hasn't checked in may still do it, as late.
+ */
 export default function CheckInButton({ sessionId, state }: { sessionId: number; state: CheckInState }) {
   const { t, i18n } = useTranslation();
   const queryClient = useQueryClient();
@@ -25,6 +34,8 @@ export default function CheckInButton({ sessionId, state }: { sessionId: number;
     ? t("checkin.until", { time })
     : t("checkin.untilDate", { date: formatDate(toISODate(deadline), i18n.language, { day: "numeric", month: "short" }), time });
   const mine = state.mine;
+  const lead = leadTime(t, state.deadline_minutes);
+  const canCheckInLate = !state.open && state.late_open && !mine;
 
   return (
     <div className="flex flex-wrap items-center gap-2 text-sm">
@@ -32,9 +43,10 @@ export default function CheckInButton({ sessionId, state }: { sessionId: number;
         <span className="rounded-full bg-belt/20 px-3 py-1 font-semibold text-belt">
           ✓ {t("checkin.confirmed")}
           {mine.has_pain && <span className="text-glove"> · 🤕 {t("checkin.withPain")}</span>}
+          {mine.late && <span className="text-belt"> · ⏰ {t("checkin.late")}</span>}
         </span>
       ) : (
-        !state.open && <span className="text-smoke">{t("checkin.notCheckedIn")}</span>
+        !state.open && !canCheckInLate && <span className="text-smoke">{t("checkin.notCheckedIn")}</span>
       )}
       {state.open ? (
         <>
@@ -56,13 +68,26 @@ export default function CheckInButton({ sessionId, state }: { sessionId: number;
           )}
           <span className="text-xs text-smoke">{until}</span>
         </>
+      ) : canCheckInLate ? (
+        <>
+          <Button className="max-md:min-h-11 md:!py-1" onClick={() => setEditing(true)}>
+            ✋ {t("checkin.confirmLate")}
+          </Button>
+          <span className="w-full text-xs text-belt">{t("checkin.lateWarning", { lead })}</span>
+        </>
       ) : (
         <span className="text-xs text-smoke">· {t("checkin.closed")}</span>
+      )}
+      {mine?.late && (
+        <p role="status" className="w-full rounded-md border border-belt/50 bg-belt/10 px-2 py-1 text-xs text-belt">
+          ⏰ {t("checkin.lateDone", { lead })}
+        </p>
       )}
       {editing && (
         <CheckInForm
           sessionId={sessionId}
           state={state}
+          lateNotice={canCheckInLate ? t("checkin.lateWarning", { lead }) : null}
           onClose={() => setEditing(false)}
           onSaved={() => {
             setEditing(false);
@@ -77,11 +102,13 @@ export default function CheckInButton({ sessionId, state }: { sessionId: number;
 function CheckInForm({
   sessionId,
   state,
+  lateNotice,
   onClose,
   onSaved,
 }: {
   sessionId: number;
   state: CheckInState;
+  lateNotice: string | null;
   onClose: () => void;
   onSaved: () => void;
 }) {
@@ -110,6 +137,7 @@ function CheckInForm({
           save.mutate();
         }}
       >
+        {lateNotice && <p className="rounded-md border border-belt/50 bg-belt/10 px-2 py-1 text-xs text-belt">⏰ {lateNotice}</p>}
         <div className="flex gap-2" role="radiogroup">
           {[false, true].map((value) => (
             <button
