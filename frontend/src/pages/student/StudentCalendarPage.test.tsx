@@ -17,7 +17,7 @@ const entries: CalendarEntry[] = [
     published: true,
     kind: "REGULAR",
     title: "",
-    checkin: { deadline: new Date(Date.now() + 86_400_000).toISOString(), open: true, mine: null },
+    checkin: { deadline: new Date(Date.now() + 86_400_000).toISOString(), deadline_minutes: 120, open: true, late_open: false, mine: null },
   },
   { id: null, date: inTwoDays, start_time: "14:00:00", published: false },
 ];

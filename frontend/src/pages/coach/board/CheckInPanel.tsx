@@ -94,6 +94,11 @@ export default function CheckInPanel({
                   </span>
                 )}
                 {checkIn.added_by_coach && <span className="text-[10px] text-smoke">({t("board.addedByCoach")})</span>}
+                {checkIn.late && (
+                  <span className="rounded bg-belt/20 px-1 text-[10px] font-bold text-belt uppercase" title={t("board.lateCheckinHint")}>
+                    ⏰ {t("board.lateCheckin")}
+                  </span>
+                )}
                 {canConfirmAttendance && (
                   <span className="flex gap-1">
                     {[true, false].map((value) => (

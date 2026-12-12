@@ -178,6 +178,8 @@
     "attendanceHint": "Depois da aula, marque quem veio.",
     "removeCheckin": "Tirar {{name}} da lista",
     "addedByCoach": "adicionado pelo treinador",
+    "lateCheckin": "atrasado",
+    "lateCheckinHint": "Fez check-in depois do prazo",
     "publishToCheckIn": "Os alunos só conseguem confirmar presença depois que a aula é publicada. Você pode adicionar alunos à lista a qualquer momento.",
     "toSparring": "Transformar em sparring",
     "toRegular": "Voltar para aula normal",
@@ -224,7 +226,8 @@
       "SESSION_PUBLISHED": "Seu treino de {{date}} está disponível.",
       "SPARRING": "Sparring marcado para {{date}}! Traga luvas, bucal e protetor.",
       "INJURY_REPORTED": "{{name}} relatou dor ou lesão no check-in de {{date}}.",
-      "SESSION_CANCELLED": "O treino de {{date}} foi cancelado."
+      "SESSION_CANCELLED": "O treino de {{date}} foi cancelado.",
+      "LATE_CHECKIN": "{{name}} fez check-in atrasado para o treino de {{date}}."
     }
   },
   "sparring": {
@@ -272,7 +275,7 @@
     "metricName": "Nome da estatística",
     "addMetric": "Adicionar estatística",
     "checkinDeadline": "Prazo do check-in (minutos antes da aula)",
-    "checkinDeadlineHint": "Depois desse prazo o aluno não consegue mais confirmar ou cancelar presença.",
+    "checkinDeadlineHint": "Depois desse prazo o aluno não consegue mais cancelar ou alterar a presença. Até o início do treino ele ainda pode confirmar, marcado como atrasado, e você recebe um aviso.",
     "fighterClasses": "Classes de lutador",
     "fighterClassesHint": "Estilos de luta que você atribui a cada aluno. Clique numa classe para editar.",
     "fighterClassName": "Nome da classe",
@@ -551,7 +554,15 @@
     "save": "Confirmar",
     "error": "Não foi possível salvar. O prazo pode ter acabado.",
     "withPain": "com dor",
-    "notCheckedIn": "Você não confirmou presença."
+    "notCheckedIn": "Você não confirmou presença.",
+    "late": "atrasado",
+    "confirmLate": "Confirmar presença atrasado",
+    "lateWarning": "O prazo acabou. Você ainda pode confirmar presença, mas o check-in fica marcado como atrasado: faça no mínimo {{lead}} antes do treino.",
+    "lateDone": "Você fez o check-in atrasado. Da próxima vez, faça no mínimo {{lead}} antes do treino.",
+    "leadHours_one": "{{count}} hora",
+    "leadHours_other": "{{count}} horas",
+    "leadMinutes_one": "{{count}} minuto",
+    "leadMinutes_other": "{{count}} minutos"
   },
   "ranking": {
     "title": "Ranking",

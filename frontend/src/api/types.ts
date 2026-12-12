@@ -171,13 +171,19 @@ export interface MyCheckIn {
   pain_location: string;
   pain_level: number | null;
   notes: string;
+  /** Made by the student after the gym's deadline. */
+  late: boolean;
   created_at: string;
 }
 
 export interface CheckInState {
   /** ISO datetime after which only the coach can change the check-in. */
   deadline: string;
+  /** How long before class the gym's deadline is, in minutes. */
+  deadline_minutes: number;
   open: boolean;
+  /** Past the deadline but before class: a new check-in is still accepted, as late. */
+  late_open: boolean;
   mine: MyCheckIn | null;
 }
 
@@ -200,7 +206,7 @@ export interface MyRoutine {
 
 export interface AppNotification {
   id: number;
-  kind: "SESSION_PUBLISHED" | "SPARRING" | "INJURY_REPORTED" | "SESSION_CANCELLED";
+  kind: "SESSION_PUBLISHED" | "SPARRING" | "INJURY_REPORTED" | "SESSION_CANCELLED" | "LATE_CHECKIN";
   session: SessionSummary | null;
   /** Who the notification is about (e.g. the student who reported pain). */
   subject: PublicUser | null;

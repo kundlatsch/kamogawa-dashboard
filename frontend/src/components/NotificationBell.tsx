@@ -71,6 +71,7 @@ export default function NotificationBell({ fullWidthOnPhone = false }: { fullWid
               const sparring = notification.kind === "SPARRING";
               const injury = notification.kind === "INJURY_REPORTED";
               const cancelled = notification.kind === "SESSION_CANCELLED";
+              const late = notification.kind === "LATE_CHECKIN";
               return (
                 <li
                   key={notification.id}
@@ -82,7 +83,7 @@ export default function NotificationBell({ fullWidthOnPhone = false }: { fullWid
                     notification.read_at ? "" : "font-semibold"
                   }`}
                 >
-                  {sparring ? "🥊 " : injury ? "🤕 " : cancelled ? "🚫 " : "📋 "}
+                  {sparring ? "🥊 " : injury ? "🤕 " : cancelled ? "🚫 " : late ? "⏰ " : "📋 "}
                   {t(`notifications.kind.${notification.kind}`, { date, name: notification.subject?.display_name })}
                 </li>
               );
@@ -96,7 +97,7 @@ export default function NotificationBell({ fullWidthOnPhone = false }: { fullWid
 
 /** Coaches go to the class on Planejamento; students to today's routine or the class page. */
 export function notificationTarget(kind: string, sessionId: number, date: string): string {
-  if (kind === "INJURY_REPORTED") return `/?session=${sessionId}`;
+  if (kind === "INJURY_REPORTED" || kind === "LATE_CHECKIN") return `/?session=${sessionId}`;
   if (kind === "SESSION_CANCELLED") return "/upcoming";
   return date === todayISO() ? "/" : `/class/${sessionId}`;
 }

@@ -178,6 +178,8 @@
     "attendanceHint": "After class, mark who came.",
     "removeCheckin": "Remove {{name}} from the list",
     "addedByCoach": "added by the coach",
+    "lateCheckin": "late",
+    "lateCheckinHint": "Checked in after the deadline",
     "publishToCheckIn": "Students can only check in after the class is published. You can add students to the list at any time.",
     "toSparring": "Turn into sparring",
     "toRegular": "Back to a regular class",
@@ -224,7 +226,8 @@
       "SESSION_PUBLISHED": "Your class on {{date}} is available.",
       "SPARRING": "Sparring on {{date}}! Bring gloves, mouthguard and headgear.",
       "INJURY_REPORTED": "{{name}} reported pain or an injury when checking in for {{date}}.",
-      "SESSION_CANCELLED": "The class on {{date}} was cancelled."
+      "SESSION_CANCELLED": "The class on {{date}} was cancelled.",
+      "LATE_CHECKIN": "{{name}} checked in late for {{date}}."
     }
   },
   "sparring": {
@@ -272,7 +275,7 @@
     "metricName": "Stat name",
     "addMetric": "Add stat",
     "checkinDeadline": "Check-in deadline (minutes before class)",
-    "checkinDeadlineHint": "After this deadline, students can no longer check in or cancel.",
+    "checkinDeadlineHint": "After this deadline, students can no longer cancel or change their check-in. Until class starts they can still check in, marked as late, and you get notified.",
     "fighterClasses": "Fighter classes",
     "fighterClassesHint": "Fighting styles you assign to each student. Click a class to edit it.",
     "fighterClassName": "Class name",
@@ -551,7 +554,15 @@
     "save": "Confirm",
     "error": "Couldn't save. The deadline may have passed.",
     "withPain": "with pain",
-    "notCheckedIn": "You haven't checked in."
+    "notCheckedIn": "You haven't checked in.",
+    "late": "late",
+    "confirmLate": "Check in late",
+    "lateWarning": "The deadline has passed. You can still check in, but it will be marked as late: check in at least {{lead}} before class.",
+    "lateDone": "You checked in late. Next time, check in at least {{lead}} before class.",
+    "leadHours_one": "{{count}} hour",
+    "leadHours_other": "{{count}} hours",
+    "leadMinutes_one": "{{count}} minute",
+    "leadMinutes_other": "{{count}} minutes"
   },
   "ranking": {
     "title": "Ranking",
