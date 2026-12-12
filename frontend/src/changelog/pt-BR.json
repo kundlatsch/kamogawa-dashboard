@@ -9,6 +9,13 @@
           "Depois do prazo, o aluno que ainda não confirmou presença pode fazer o check-in até o início do treino. O check-in fica marcado como atrasado e o aluno é lembrado de fazer com a antecedência mínima da próxima vez.",
           "O treinador vê a etiqueta \"atrasado\" nesses alunos na lista de presenças da montagem da aula e recebe um aviso quando um aluno faz check-in atrasado."
         ]
+      },
+      {
+        "title": "Aula e Planejamento",
+        "items": [
+          "Os alunos aparecem pelo nome de usuário em vez do nome, para não confundir nomes parecidos.",
+          "A aba Aula esconde os exercícios de alunos que não estão na aula. Um botão no final mostra quantos são e permite mostrar ou esconder."
+        ]
       }
     ]
   },

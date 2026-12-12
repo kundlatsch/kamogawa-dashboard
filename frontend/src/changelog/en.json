@@ -9,6 +9,13 @@
           "After the deadline, students who haven't checked in can still do it until class starts. The check-in is marked as late and the student is reminded to check in at least the deadline ahead next time.",
           "The coach sees a \"late\" tag on those students in the class board's attendance list and gets a notification when a student checks in late."
         ]
+      },
+      {
+        "title": "Class and Planning",
+        "items": [
+          "Students are shown by their username instead of their name, so similar names don't get mixed up.",
+          "The Class tab hides exercises for students who aren't in the class. A button at the end shows how many there are and lets you show or hide them."
+        ]
       }
     ]
   },
