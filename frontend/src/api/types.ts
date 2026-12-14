@@ -171,6 +171,8 @@ export interface MyCheckIn {
   pain_location: string;
   pain_level: number | null;
   notes: string;
+  /** The coach checked the student in from the class's attendance panel. */
+  added_by_coach: boolean;
   /** Made by the student after the gym's deadline. */
   late: boolean;
   created_at: string;
@@ -190,7 +192,6 @@ export interface CheckInState {
 export interface CheckIn extends MyCheckIn {
   session: number;
   student: number;
-  added_by_coach: boolean;
   /** Null until the coach confirms who actually came. */
   attended: boolean | null;
 }

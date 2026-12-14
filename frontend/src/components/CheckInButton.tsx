@@ -1,4 +1,5 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { isAxiosError } from "axios";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
@@ -21,6 +22,7 @@ export default function CheckInButton({ sessionId, state }: { sessionId: number;
   const { t, i18n } = useTranslation();
   const queryClient = useQueryClient();
   const [editing, setEditing] = useState(false);
+  const [alreadyIn, setAlreadyIn] = useState(false);
   const refresh = () => queryClient.invalidateQueries({ queryKey: ["me"] });
   const cancel = useMutation({
     mutationFn: async () => api.delete(`/me/checkins/${sessionId}/`),
@@ -36,12 +38,17 @@ export default function CheckInButton({ sessionId, state }: { sessionId: number;
   const mine = state.mine;
   const lead = leadTime(t, state.deadline_minutes);
   const canCheckInLate = !state.open && state.late_open && !mine;
+  const openForm = () => {
+    setEditing(true);
+    refresh(); // the coach may have checked the student in since this screen loaded
+  };
 
   return (
     <div className="flex flex-wrap items-center gap-2 text-sm">
       {mine ? (
         <span className="rounded-full bg-belt/20 px-3 py-1 font-semibold text-belt">
           ✓ {t("checkin.confirmed")}
+          {mine.added_by_coach && <span> · {t("checkin.byCoach")}</span>}
           {mine.has_pain && <span className="text-glove"> · 🤕 {t("checkin.withPain")}</span>}
           {mine.late && <span className="text-belt"> · ⏰ {t("checkin.late")}</span>}
         </span>
@@ -54,7 +61,7 @@ export default function CheckInButton({ sessionId, state }: { sessionId: number;
             variant={mine ? "ghost" : "primary"}
             // Comfortable thumb target on phones; compact from md up.
             className="max-md:min-h-11 md:!py-1"
-            onClick={() => setEditing(true)}
+            onClick={() => openForm()}
           >
             {mine ? t("checkin.edit") : `✋ ${t("checkin.confirm")}`}
           </Button>
@@ -70,7 +77,7 @@ export default function CheckInButton({ sessionId, state }: { sessionId: number;
         </>
       ) : canCheckInLate ? (
         <>
-          <Button className="max-md:min-h-11 md:!py-1" onClick={() => setEditing(true)}>
+          <Button className="max-md:min-h-11 md:!py-1" onClick={() => openForm()}>
             ✋ {t("checkin.confirmLate")}
           </Button>
           <span className="w-full text-xs text-belt">{t("checkin.lateWarning", { lead })}</span>
@@ -78,12 +85,17 @@ export default function CheckInButton({ sessionId, state }: { sessionId: number;
       ) : (
         <span className="text-xs text-smoke">· {t("checkin.closed")}</span>
       )}
+      {alreadyIn && mine && !mine.late && (
+        <p role="status" className="w-full rounded-md border border-belt/50 bg-belt/10 px-2 py-1 text-xs text-belt">
+          {t("checkin.alreadyIn")}
+        </p>
+      )}
       {mine?.late && (
         <p role="status" className="w-full rounded-md border border-belt/50 bg-belt/10 px-2 py-1 text-xs text-belt">
           ⏰ {t("checkin.lateDone", { lead })}
         </p>
       )}
-      {editing && (
+      {editing && (state.open || canCheckInLate) && (
         <CheckInForm
           sessionId={sessionId}
           state={state}
@@ -91,6 +103,12 @@ export default function CheckInButton({ sessionId, state }: { sessionId: number;
           onClose={() => setEditing(false)}
           onSaved={() => {
             setEditing(false);
+            refresh();
+          }}
+          onAlreadyCheckedIn={() => {
+            // The coach checked the student in while this screen was out of date: show it instead.
+            setEditing(false);
+            setAlreadyIn(true);
             refresh();
           }}
         />
@@ -105,12 +123,14 @@ function CheckInForm({
   lateNotice,
   onClose,
   onSaved,
+  onAlreadyCheckedIn,
 }: {
   sessionId: number;
   state: CheckInState;
   lateNotice: string | null;
   onClose: () => void;
   onSaved: () => void;
+  onAlreadyCheckedIn: () => void;
 }) {
   const { t } = useTranslation();
   const [hasPain, setHasPain] = useState(state.mine?.has_pain ?? false);
@@ -126,7 +146,11 @@ function CheckInForm({
         notes: notes.trim(),
       }),
     onSuccess: onSaved,
+    onError: (error) => {
+      if (isAxiosError(error) && error.response?.status === 409) onAlreadyCheckedIn();
+    },
   });
+  const closed = isAxiosError(save.error) && save.error.response?.data?.code === "closed";
 
   return (
     <Modal title={t("checkin.title")} onClose={onClose}>
@@ -186,7 +210,7 @@ function CheckInForm({
             className="rounded-md border border-rope bg-ring px-3 py-2 text-chalk outline-none focus:border-glove"
           />
         </label>
-        {save.isError && <p className="text-sm text-glove">{t("checkin.error")}</p>}
+        {save.isError && <p className="text-sm text-glove">{t(closed ? "checkin.errorClosed" : "checkin.error")}</p>}
         <div className="flex justify-end gap-2">
           <Button type="button" variant="ghost" onClick={onClose}>
             {t("common.cancel")}
