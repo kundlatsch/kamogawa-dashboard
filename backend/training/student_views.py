@@ -306,8 +306,18 @@ def my_checkin(request, session_id):
     existing = CheckIn.objects.filter(session=session, student=request.user).first()
     late = False
     if not checkin_open(session):
-        if request.method != "PUT" or existing or not late_checkin_open(session):
-            raise ValidationError({"detail": "Check-in for this class is closed."})
+        if request.method == "PUT" and existing and session.status != TrainingSession.Status.CANCELLED:
+            # Usually the coach checked the student in while the student's screen was out of date.
+            return Response(
+                {
+                    "detail": "You are already checked in for this class.",
+                    "code": "already_checked_in",
+                    "checkin": MyCheckInSerializer(existing).data,
+                },
+                status=status.HTTP_409_CONFLICT,
+            )
+        if request.method != "PUT" or not late_checkin_open(session):
+            raise ValidationError({"detail": "Check-in for this class is closed.", "code": "closed"})
         late = True
     if request.method == "DELETE":
         if existing:

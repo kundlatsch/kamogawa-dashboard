@@ -391,8 +391,8 @@ class MyCheckInSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = CheckIn
-        fields = ["id", "has_pain", "pain_location", "pain_level", "notes", "late", "created_at"]
-        read_only_fields = ["late", "created_at"]
+        fields = ["id", "has_pain", "pain_location", "pain_level", "notes", "added_by_coach", "late", "created_at"]
+        read_only_fields = ["added_by_coach", "late", "created_at"]
 
     def validate(self, attrs):
         if not attrs.get("has_pain", False):
