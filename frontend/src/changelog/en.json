@@ -1,5 +1,18 @@
 [
   {
+    "version": "1.1.1",
+    "date": "2026-12-14",
+    "sections": [
+      {
+        "title": "Check-in",
+        "items": [
+          "When the coach checks a student in, the student's screen shows \"Checked in · by the coach\" and no longer offers to check in again.",
+          "If a check-in can't be saved, the message now says why: already checked in, or check-in closed."
+        ]
+      }
+    ]
+  },
+  {
     "version": "1.1.0",
     "date": "2026-12-12",
     "sections": [

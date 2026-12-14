@@ -1,5 +1,18 @@
 [
   {
+    "version": "1.1.1",
+    "date": "2026-12-14",
+    "sections": [
+      {
+        "title": "Check-in",
+        "items": [
+          "Quando o treinador faz o check-in de um aluno, a tela do aluno mostra \"Presença confirmada · pelo treinador\" e não oferece mais fazer o check-in de novo.",
+          "Se um check-in não puder ser salvo, a mensagem agora diz o motivo: presença já confirmada ou check-in encerrado."
+        ]
+      }
+    ]
+  },
+  {
     "version": "1.1.0",
     "date": "2026-12-12",
     "sections": [
