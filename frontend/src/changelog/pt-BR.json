@@ -1,5 +1,18 @@
 [
   {
+    "version": "1.1.2",
+    "date": "2026-12-15",
+    "sections": [
+      {
+        "title": "Check-in",
+        "items": [
+          "O aluno pode cancelar a presença até o início do treino, mesmo depois do prazo. Ele confirma antes e é avisado de que o treinador vai receber um aviso.",
+          "O treinador recebe um aviso quando um aluno cancela a presença."
+        ]
+      }
+    ]
+  },
+  {
     "version": "1.1.1",
     "date": "2026-12-14",
     "sections": [

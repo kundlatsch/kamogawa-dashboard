@@ -1,5 +1,18 @@
 [
   {
+    "version": "1.1.2",
+    "date": "2026-12-15",
+    "sections": [
+      {
+        "title": "Check-in",
+        "items": [
+          "Students can cancel their check-in until class starts, even after the deadline. They confirm first and are told the coach will be notified.",
+          "The coach gets a notification when a student cancels a check-in."
+        ]
+      }
+    ]
+  },
+  {
     "version": "1.1.1",
     "date": "2026-12-14",
     "sections": [
