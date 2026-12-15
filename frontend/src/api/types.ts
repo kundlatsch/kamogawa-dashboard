@@ -186,6 +186,8 @@ export interface CheckInState {
   open: boolean;
   /** Past the deadline but before class: a new check-in is still accepted, as late. */
   late_open: boolean;
+  /** Until class starts the student may cancel their own check-in (the coach is notified). */
+  cancel_open: boolean;
   mine: MyCheckIn | null;
 }
 
@@ -207,7 +209,7 @@ export interface MyRoutine {
 
 export interface AppNotification {
   id: number;
-  kind: "SESSION_PUBLISHED" | "SPARRING" | "INJURY_REPORTED" | "SESSION_CANCELLED" | "LATE_CHECKIN";
+  kind: "SESSION_PUBLISHED" | "SPARRING" | "INJURY_REPORTED" | "SESSION_CANCELLED" | "LATE_CHECKIN" | "CHECKIN_CANCELLED";
   session: SessionSummary | null;
   /** Who the notification is about (e.g. the student who reported pain). */
   subject: PublicUser | null;

@@ -72,6 +72,7 @@ export default function NotificationBell({ fullWidthOnPhone = false }: { fullWid
               const injury = notification.kind === "INJURY_REPORTED";
               const cancelled = notification.kind === "SESSION_CANCELLED";
               const late = notification.kind === "LATE_CHECKIN";
+              const dropped = notification.kind === "CHECKIN_CANCELLED";
               return (
                 <li
                   key={notification.id}
@@ -79,11 +80,11 @@ export default function NotificationBell({ fullWidthOnPhone = false }: { fullWid
                     setOpen(false);
                     if (session) navigate(notificationTarget(notification.kind, session.id, session.date));
                   }}
-                  className={`m-1 cursor-pointer rounded-lg p-2 text-sm hover:ring-1 hover:ring-smoke ${sparring || injury ? "border border-blood bg-blood/15" : "bg-ring"} ${
+                  className={`m-1 cursor-pointer rounded-lg p-2 text-sm hover:ring-1 hover:ring-smoke ${sparring || injury || dropped ? "border border-blood bg-blood/15" : "bg-ring"} ${
                     notification.read_at ? "" : "font-semibold"
                   }`}
                 >
-                  {sparring ? "🥊 " : injury ? "🤕 " : cancelled ? "🚫 " : late ? "⏰ " : "📋 "}
+                  {sparring ? "🥊 " : injury ? "🤕 " : cancelled ? "🚫 " : late ? "⏰ " : dropped ? "❌ " : "📋 "}
                   {t(`notifications.kind.${notification.kind}`, { date, name: notification.subject?.display_name })}
                 </li>
               );
@@ -97,7 +98,7 @@ export default function NotificationBell({ fullWidthOnPhone = false }: { fullWid
 
 /** Coaches go to the class on Planejamento; students to today's routine or the class page. */
 export function notificationTarget(kind: string, sessionId: number, date: string): string {
-  if (kind === "INJURY_REPORTED" || kind === "LATE_CHECKIN") return `/?session=${sessionId}`;
+  if (kind === "INJURY_REPORTED" || kind === "LATE_CHECKIN" || kind === "CHECKIN_CANCELLED") return `/?session=${sessionId}`;
   if (kind === "SESSION_CANCELLED") return "/upcoming";
   return date === todayISO() ? "/" : `/class/${sessionId}`;
 }

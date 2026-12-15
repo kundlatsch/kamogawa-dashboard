@@ -227,7 +227,8 @@
       "SPARRING": "Sparring on {{date}}! Bring gloves, mouthguard and headgear.",
       "INJURY_REPORTED": "{{name}} reported pain or an injury when checking in for {{date}}.",
       "SESSION_CANCELLED": "The class on {{date}} was cancelled.",
-      "LATE_CHECKIN": "{{name}} checked in late for {{date}}."
+      "LATE_CHECKIN": "{{name}} checked in late for {{date}}.",
+      "CHECKIN_CANCELLED": "{{name}} cancelled their check-in for {{date}}."
     }
   },
   "sparring": {
@@ -275,7 +276,7 @@
     "metricName": "Stat name",
     "addMetric": "Add stat",
     "checkinDeadline": "Check-in deadline (minutes before class)",
-    "checkinDeadlineHint": "After this deadline, students can no longer cancel or change their check-in. Until class starts they can still check in, marked as late, and you get notified.",
+    "checkinDeadlineHint": "After this deadline, students can no longer change their check-in. Until class starts they can still check in, marked as late, or cancel it, and you get notified.",
     "fighterClasses": "Fighter classes",
     "fighterClassesHint": "Fighting styles you assign to each student. Click a class to edit it.",
     "fighterClassName": "Class name",
@@ -565,7 +566,14 @@
     "leadHours_one": "{{count}} hour",
     "leadHours_other": "{{count}} hours",
     "leadMinutes_one": "{{count}} minute",
-    "leadMinutes_other": "{{count}} minutes"
+    "leadMinutes_other": "{{count}} minutes",
+    "cancelTitle": "Cancel check-in",
+    "cancelConfirm": "Cancel your check-in for this class? Your coach will be notified.",
+    "cancelLateNote": "The check-in deadline has passed. If you check in again, it will be marked as late.",
+    "cancelKeep": "Keep check-in",
+    "cancelYes": "Cancel check-in",
+    "cancelError": "Couldn't cancel. Try again.",
+    "cancelClosed": "This class has already started, so the check-in can't be cancelled."
   },
   "ranking": {
     "title": "Ranking",

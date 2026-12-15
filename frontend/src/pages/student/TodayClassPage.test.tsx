@@ -19,7 +19,7 @@ const item = (id: number, name: string) => ({
   class_order: null,
   coach_done: false,
 });
-const checkin = { deadline: "2099-01-01T12:00:00Z", deadline_minutes: 120, open: true, late_open: false, mine: null };
+const checkin = { deadline: "2099-01-01T12:00:00Z", deadline_minutes: 120, open: true, late_open: false, cancel_open: true, mine: null };
 const session = { id: 5, date: "2026-12-10", kind: "REGULAR", start_time: "19:00:00", title: "", notes: "", objective: "", checkin, routine: [item(1, "Jab"), item(2, "Direto")] };
 
 /** Renders the page over a fake server that remembers ticks, like the real one. */

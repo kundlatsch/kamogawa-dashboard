@@ -17,17 +17,24 @@ function leadTime(t: TFunction, minutes: number): string {
 /**
  * Student check-in for one class: confirm presence before the deadline, with an optional pain report.
  * Past the deadline and until class starts, a student who hasn't checked in may still do it, as late.
+ * Until class starts a student may also cancel their check-in; the coach is notified.
  */
 export default function CheckInButton({ sessionId, state }: { sessionId: number; state: CheckInState }) {
   const { t, i18n } = useTranslation();
   const queryClient = useQueryClient();
   const [editing, setEditing] = useState(false);
   const [alreadyIn, setAlreadyIn] = useState(false);
+  const [confirmingCancel, setConfirmingCancel] = useState(false);
   const refresh = () => queryClient.invalidateQueries({ queryKey: ["me"] });
   const cancel = useMutation({
     mutationFn: async () => api.delete(`/me/checkins/${sessionId}/`),
-    onSuccess: refresh,
+    onSuccess: () => {
+      setConfirmingCancel(false);
+      setAlreadyIn(false);
+      refresh();
+    },
   });
+  const cancelClosed = isAxiosError(cancel.error) && cancel.error.response?.data?.code === "closed";
 
   const deadline = new Date(state.deadline);
   const time = deadline.toLocaleTimeString(i18n.language, { hour: "2-digit", minute: "2-digit" });
@@ -38,6 +45,7 @@ export default function CheckInButton({ sessionId, state }: { sessionId: number;
   const mine = state.mine;
   const lead = leadTime(t, state.deadline_minutes);
   const canCheckInLate = !state.open && state.late_open && !mine;
+  const canCancel = Boolean(mine) && state.cancel_open;
   const openForm = () => {
     setEditing(true);
     refresh(); // the coach may have checked the student in since this screen loaded
@@ -65,14 +73,6 @@ export default function CheckInButton({ sessionId, state }: { sessionId: number;
           >
             {mine ? t("checkin.edit") : `✋ ${t("checkin.confirm")}`}
           </Button>
-          {mine && (
-            <button
-              className="rounded-md px-2 py-2 text-xs text-smoke underline hover:text-glove md:p-0"
-              onClick={() => cancel.mutate()}
-            >
-              {t("checkin.cancel")}
-            </button>
-          )}
           <span className="text-xs text-smoke">{until}</span>
         </>
       ) : canCheckInLate ? (
@@ -83,7 +83,18 @@ export default function CheckInButton({ sessionId, state }: { sessionId: number;
           <span className="w-full text-xs text-belt">{t("checkin.lateWarning", { lead })}</span>
         </>
       ) : (
-        <span className="text-xs text-smoke">· {t("checkin.closed")}</span>
+        !canCancel && <span className="text-xs text-smoke">· {t("checkin.closed")}</span>
+      )}
+      {canCancel && (
+        <button
+          className="rounded-md px-2 py-2 text-xs text-smoke underline hover:text-glove md:p-0"
+          onClick={() => {
+            cancel.reset();
+            setConfirmingCancel(true);
+          }}
+        >
+          {t("checkin.cancel")}
+        </button>
       )}
       {alreadyIn && mine && !mine.late && (
         <p role="status" className="w-full rounded-md border border-belt/50 bg-belt/10 px-2 py-1 text-xs text-belt">
@@ -94,6 +105,23 @@ export default function CheckInButton({ sessionId, state }: { sessionId: number;
         <p role="status" className="w-full rounded-md border border-belt/50 bg-belt/10 px-2 py-1 text-xs text-belt">
           ⏰ {t("checkin.lateDone", { lead })}
         </p>
+      )}
+      {confirmingCancel && (
+        <Modal title={t("checkin.cancelTitle")} onClose={() => setConfirmingCancel(false)}>
+          <p className="text-sm">{t("checkin.cancelConfirm")}</p>
+          {!state.open && <p className="mt-2 text-xs text-belt">⏰ {t("checkin.cancelLateNote")}</p>}
+          {cancel.isError && (
+            <p className="mt-2 text-sm text-glove">{t(cancelClosed ? "checkin.cancelClosed" : "checkin.cancelError")}</p>
+          )}
+          <div className="mt-4 flex justify-end gap-2">
+            <Button type="button" variant="ghost" onClick={() => setConfirmingCancel(false)}>
+              {t("checkin.cancelKeep")}
+            </Button>
+            <Button type="button" disabled={cancel.isPending} onClick={() => cancel.mutate()}>
+              {t("checkin.cancelYes")}
+            </Button>
+          </div>
+        </Modal>
       )}
       {editing && (state.open || canCheckInLate) && (
         <CheckInForm

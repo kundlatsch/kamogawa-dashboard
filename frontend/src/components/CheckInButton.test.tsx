@@ -21,7 +21,7 @@ function renderButton(state: CheckInState) {
 describe("CheckInButton", () => {
   it("sends a pain report when checking in", async () => {
     const put = vi.spyOn(api, "put").mockResolvedValue({ data: {} });
-    renderButton({ deadline: inTwoHours, deadline_minutes: 120, open: true, late_open: false, mine: null });
+    renderButton({ deadline: inTwoHours, deadline_minutes: 120, open: true, late_open: false, cancel_open: true, mine: null });
     fireEvent.click(screen.getByRole("button", { name: /Confirmar presença/ }));
     fireEvent.click(screen.getByRole("radio", { name: /Estou com dor/ }));
     fireEvent.change(screen.getByLabelText("Onde?"), { target: { value: " Ombro " } });
@@ -43,6 +43,7 @@ describe("CheckInButton", () => {
       deadline_minutes: 120,
       open: false,
       late_open: false,
+      cancel_open: false,
       mine: { ...noPain, late: false },
     });
     expect(screen.getByText(/Presença confirmada/)).toBeInTheDocument();
@@ -52,7 +53,7 @@ describe("CheckInButton", () => {
 
   it("lets a student check in late after the deadline, with a warning", async () => {
     const put = vi.spyOn(api, "put").mockResolvedValue({ data: {} });
-    renderButton({ deadline: inTwoHours, deadline_minutes: 120, open: false, late_open: true, mine: null });
+    renderButton({ deadline: inTwoHours, deadline_minutes: 120, open: false, late_open: true, cancel_open: true, mine: null });
     expect(screen.getByText(/no mínimo 2 horas antes/)).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: /Confirmar presença atrasado/ }));
     fireEvent.click(screen.getByRole("button", { name: "Confirmar" }));
@@ -60,15 +61,29 @@ describe("CheckInButton", () => {
   });
 
   it("tells the student their check-in was late", () => {
-    renderButton({ deadline: inTwoHours, deadline_minutes: 90, open: false, late_open: true, mine: { ...noPain, late: true } });
+    renderButton({ deadline: inTwoHours, deadline_minutes: 90, open: false, late_open: true, cancel_open: true, mine: { ...noPain, late: true } });
     expect(screen.getByRole("status")).toHaveTextContent("Você fez o check-in atrasado. Da próxima vez, faça no mínimo 90 minutos antes do treino.");
-    expect(screen.queryByRole("button")).not.toBeInTheDocument();
+    expect(screen.getAllByRole("button").map((button) => button.textContent)).toEqual(["Cancelar presença"]);
   });
 
-  it("shows when the coach checked the student in, with nothing left to do after the deadline", () => {
-    renderButton({ deadline: inTwoHours, deadline_minutes: 120, open: false, late_open: true, mine: { ...noPain, added_by_coach: true, late: false } });
+  it("shows when the coach checked the student in, leaving only cancel after the deadline", () => {
+    renderButton({ deadline: inTwoHours, deadline_minutes: 120, open: false, late_open: true, cancel_open: true, mine: { ...noPain, added_by_coach: true, late: false } });
     expect(screen.getByText(/Presença confirmada/)).toHaveTextContent("pelo treinador");
-    expect(screen.queryByRole("button")).not.toBeInTheDocument();
+    expect(screen.getAllByRole("button").map((button) => button.textContent)).toEqual(["Cancelar presença"]);
+  });
+
+  it("cancels a check-in after the student confirms, warning that the coach is notified", async () => {
+    const remove = vi.spyOn(api, "delete").mockResolvedValue({ data: {} });
+    renderButton({ deadline: inTwoHours, deadline_minutes: 120, open: false, late_open: true, cancel_open: true, mine: { ...noPain, late: false } });
+    fireEvent.click(screen.getByRole("button", { name: "Cancelar presença" }));
+    expect(screen.getByRole("dialog")).toHaveTextContent("O treinador vai receber um aviso.");
+    expect(screen.getByRole("dialog")).toHaveTextContent("fica marcado como atrasado");
+    fireEvent.click(screen.getByRole("button", { name: "Manter presença" }));
+    expect(remove).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole("button", { name: "Cancelar presença" }));
+    fireEvent.click(screen.getAllByRole("button", { name: "Cancelar presença" })[1]);
+    await waitFor(() => expect(remove).toHaveBeenCalledWith("/me/checkins/7/"));
+    await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
   });
 
   it("closes the form and says so when the student turns out to be checked in already", async () => {
@@ -80,7 +95,7 @@ describe("CheckInButton", () => {
       config: { headers: new AxiosHeaders() },
     });
     vi.spyOn(api, "put").mockRejectedValue(conflict);
-    renderButton({ deadline: inTwoHours, deadline_minutes: 120, open: false, late_open: true, mine: null });
+    renderButton({ deadline: inTwoHours, deadline_minutes: 120, open: false, late_open: true, cancel_open: true, mine: null });
     fireEvent.click(screen.getByRole("button", { name: /Confirmar presença atrasado/ }));
     fireEvent.click(screen.getByRole("button", { name: "Confirmar" }));
     await waitFor(() => expect(screen.queryByRole("dialog")).not.toBeInTheDocument());
@@ -96,7 +111,7 @@ describe("CheckInButton", () => {
       config: { headers: new AxiosHeaders() },
     });
     vi.spyOn(api, "put").mockRejectedValue(closed);
-    renderButton({ deadline: inTwoHours, deadline_minutes: 120, open: true, late_open: false, mine: null });
+    renderButton({ deadline: inTwoHours, deadline_minutes: 120, open: true, late_open: false, cancel_open: true, mine: null });
     fireEvent.click(screen.getByRole("button", { name: /Confirmar presença/ }));
     fireEvent.click(screen.getByRole("button", { name: "Confirmar" }));
     expect(await screen.findByText("O check-in deste treino está encerrado.")).toBeInTheDocument();

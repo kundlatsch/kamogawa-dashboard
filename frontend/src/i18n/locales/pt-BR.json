@@ -227,7 +227,8 @@
       "SPARRING": "Sparring marcado para {{date}}! Traga luvas, bucal e protetor.",
       "INJURY_REPORTED": "{{name}} relatou dor ou lesão no check-in de {{date}}.",
       "SESSION_CANCELLED": "O treino de {{date}} foi cancelado.",
-      "LATE_CHECKIN": "{{name}} fez check-in atrasado para o treino de {{date}}."
+      "LATE_CHECKIN": "{{name}} fez check-in atrasado para o treino de {{date}}.",
+      "CHECKIN_CANCELLED": "{{name}} cancelou a presença no treino de {{date}}."
     }
   },
   "sparring": {
@@ -275,7 +276,7 @@
     "metricName": "Nome da estatística",
     "addMetric": "Adicionar estatística",
     "checkinDeadline": "Prazo do check-in (minutos antes da aula)",
-    "checkinDeadlineHint": "Depois desse prazo o aluno não consegue mais cancelar ou alterar a presença. Até o início do treino ele ainda pode confirmar, marcado como atrasado, e você recebe um aviso.",
+    "checkinDeadlineHint": "Depois desse prazo o aluno não consegue mais alterar a presença. Até o início do treino ele ainda pode confirmar, marcado como atrasado, ou cancelar, e você recebe um aviso.",
     "fighterClasses": "Classes de lutador",
     "fighterClassesHint": "Estilos de luta que você atribui a cada aluno. Clique numa classe para editar.",
     "fighterClassName": "Nome da classe",
@@ -565,7 +566,14 @@
     "leadHours_one": "{{count}} hora",
     "leadHours_other": "{{count}} horas",
     "leadMinutes_one": "{{count}} minuto",
-    "leadMinutes_other": "{{count}} minutos"
+    "leadMinutes_other": "{{count}} minutos",
+    "cancelTitle": "Cancelar presença",
+    "cancelConfirm": "Cancelar sua presença neste treino? O treinador vai receber um aviso.",
+    "cancelLateNote": "O prazo do check-in já passou. Se você confirmar de novo, o check-in fica marcado como atrasado.",
+    "cancelKeep": "Manter presença",
+    "cancelYes": "Cancelar presença",
+    "cancelError": "Não foi possível cancelar. Tente de novo.",
+    "cancelClosed": "O treino já começou, então a presença não pode mais ser cancelada."
   },
   "ranking": {
     "title": "Ranking",
