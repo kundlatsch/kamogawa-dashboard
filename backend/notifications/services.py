@@ -47,6 +47,23 @@ def notify_late_checkin(check_in) -> int:
     return _notify_coaches(check_in, Notification.Kind.LATE_CHECKIN)
 
 
+def notify_checkin_cancelled(session, student) -> int:
+    """Alert the gym's active coaches that a student cancelled their check-in.
+
+    A student who cancels again after checking back in raises a fresh, unread alert.
+    """
+    Notification.objects.filter(kind=Notification.Kind.CHECKIN_CANCELLED, session=session, subject=student).delete()
+    coaches = User.objects.filter(gym=session.gym, role=User.Role.COACH, is_active=True)
+    created = Notification.objects.bulk_create(
+        [
+            Notification(recipient=coach, kind=Notification.Kind.CHECKIN_CANCELLED, session=session, subject=student)
+            for coach in coaches
+        ],
+        ignore_conflicts=True,
+    )
+    return len(created)
+
+
 def notify_session_cancelled(session) -> int:
     """Tell every active student of the gym that a class will not happen."""
     students = User.objects.filter(gym=session.gym, role=User.Role.STUDENT, is_active=True)

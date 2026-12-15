@@ -11,6 +11,7 @@ class Notification(models.Model):
         INJURY_REPORTED = "INJURY_REPORTED", "Pain or injury reported at check-in"
         SESSION_CANCELLED = "SESSION_CANCELLED", "Class cancelled"
         LATE_CHECKIN = "LATE_CHECKIN", "Student checked in after the deadline"
+        CHECKIN_CANCELLED = "CHECKIN_CANCELLED", "Student cancelled their check-in"
 
     recipient = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="notifications"
